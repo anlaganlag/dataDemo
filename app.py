@@ -1,116 +1,38 @@
 """
-Lean Banking Data - 消费分析 MVP 应用
-Simple Flask application for transaction analysis with auto-categorization
+Lean API Testing Platform
+极简命令行风格 | 暗色模式 | 完整API调试工具
 """
 
 from flask import Flask, render_template, jsonify, request, Response
 import requests
-from datetime import datetime, timedelta
-from collections import defaultdict
-import os
+import json
 import csv
+from datetime import datetime, timedelta
 from io import StringIO
+import os
 
 app = Flask(__name__)
 
+# ============ Configuration ============
+AUTH_URL = os.getenv("LEAN_AUTH_URL", "https://auth.sandbox.leantech.me")
+DATA_URL = os.getenv("LEAN_DATA_URL", "https://sandbox.leantech.me")
+CLIENT_ID = os.getenv("LEAN_CLIENT_ID", "826e0733-718b-473a-a563-fa5b7965604b")
+CLIENT_SECRET = os.getenv("LEAN_CLIENT_SECRET", "38323665303733332d373138622d3437")
+DEFAULT_ENTITY_ID = os.getenv("LEAN_ENTITY_ID", "8acb1229-7fc0-4ef2-8c76-e45b990b2bff")
 
-def categorize_transaction(description: str) -> str:
-    """
-    Automatically categorize transaction based on merchant name pattern matching
-
-    Args:
-        description: Transaction description/merchant name
-
-    Returns:
-        Category name
-    """
-    if not description:
-        return "Uncategorized"
-
-    description_upper = description.upper()
-
-    # Transport category
-    if any(keyword in description_upper for keyword in [
-        'ESSO', 'SHELL', 'PETROL', 'GAS', 'FUEL', 'PARKING', 'TAXI', 'UBER', 'CAREEM', 'METRO'
-    ]):
-        return 'Transport'
-
-    # Food & Dining
-    if any(keyword in description_upper for keyword in [
-        'RESTAURANT', 'CAFE', 'COFFEE', 'STARBUCKS', 'MCDONALD', 'KFC', 'PIZZA',
-        'FOOD', 'BURGER', 'DINING', 'BAKERY', 'BISTRO'
-    ]):
-        return 'Food & Dining'
-
-    # Shopping
-    if any(keyword in description_upper for keyword in [
-        'UNIQLO', 'ZARA', 'H&M', 'SHOPPING', 'RETAIL', 'STORE', 'MALL', 'CARREFOUR',
-        'LULU', 'BOUTIQUE', 'FASHION', 'OUTLET'
-    ]):
-        return 'Shopping'
-
-    # Entertainment & Tourism
-    if any(keyword in description_upper for keyword in [
-        'TOURISM', 'CINEMA', 'ENTERTAINMENT', 'MUSEUM', 'PARK', 'ATTRACTION',
-        'MOVIE', 'THEATRE', 'HOTEL', 'RESORT'
-    ]):
-        return 'Entertainment'
-
-    # Bills & Utilities
-    if any(keyword in description_upper for keyword in [
-        'ETISALAT', 'DU', 'DEWA', 'UTILITY', 'BILL', 'INTERNET', 'PHONE',
-        'ELECTRICITY', 'WATER', 'TELECOM'
-    ]):
-        return 'Bills & Utilities'
-
-    # Education
-    if any(keyword in description_upper for keyword in [
-        'SCHOOL', 'NURSERY', 'UNIVERSITY', 'EDUCATION', 'COURSE', 'TRAINING',
-        'ACADEMY', 'TUITION', 'COLLEGE'
-    ]):
-        return 'Education'
-
-    # Transfers & Banking
-    if any(keyword in description_upper for keyword in [
-        'TRANSFER', 'ZAKAT', 'ONLINE BANKING', 'PAYMENT TO', 'PYMT', 'BNK REF'
-    ]):
-        return 'Transfer'
-
-    # Healthcare
-    if any(keyword in description_upper for keyword in [
-        'HOSPITAL', 'CLINIC', 'PHARMACY', 'MEDICAL', 'DOCTOR', 'HEALTH',
-        'DENTAL', 'CARE'
-    ]):
-        return 'Healthcare'
-
-    # Groceries
-    if any(keyword in description_upper for keyword in [
-        'SUPERMARKET', 'GROCERY', 'MARKET', 'VEGETABLES', 'FRUITS'
-    ]):
-        return 'Groceries'
-
-    return 'Uncategorized'
-
-# Configuration
-AUTH_URL = "https://auth.sandbox.leantech.me"
-DATA_URL = "https://sandbox.leantech.me"
-CLIENT_ID = "826e0733-718b-473a-a563-fa5b7965604b"
-CLIENT_SECRET = "38323665303733332d373138622d3437"
-ENTITY_ID = "d9d3687d-bdfc-4cda-b0ce-c9226158e42a"
-
-# Cache for access token
+# Token cache
 _token_cache = {"token": None, "expires_at": None}
 
 
+# ============ Helper Functions ============
+
 def get_access_token():
-    """Get or refresh access token"""
+    """Get or refresh OAuth access token"""
     now = datetime.now()
 
-    # Return cached token if still valid
     if _token_cache["token"] and _token_cache["expires_at"] and now < _token_cache["expires_at"]:
         return _token_cache["token"]
 
-    # Request new token
     response = requests.post(
         f"{AUTH_URL}/oauth2/token",
         headers={"Content-Type": "application/x-www-form-urlencoded"},
@@ -119,7 +41,8 @@ def get_access_token():
             "client_secret": CLIENT_SECRET,
             "grant_type": "client_credentials",
             "scope": "api"
-        }
+        },
+        timeout=30
     )
     response.raise_for_status()
 
@@ -130,353 +53,547 @@ def get_access_token():
     return _token_cache["token"]
 
 
-def api_request(endpoint, data):
-    """Make authenticated API request"""
-    token = get_access_token()
-    response = requests.post(
-        f"{DATA_URL}{endpoint}",
-        headers={
-            "Authorization": f"Bearer {token}",
-            "Content-Type": "application/json"
-        },
-        json=data
-    )
-    response.raise_for_status()
-    return response.json()
+def format_response(success, data=None, error=None, request_info=None):
+    """Standard response format"""
+    response = {
+        "success": success,
+        "timestamp": datetime.now().isoformat(),
+    }
 
+    if request_info:
+        response["request"] = request_info
+
+    if success:
+        response["data"] = data
+    else:
+        response["error"] = error
+
+    return response
+
+
+# ============ Web Pages ============
 
 @app.route('/')
 def index():
-    """Main dashboard page"""
-    return render_template('dashboard.html')
+    """Main testing dashboard"""
+    return render_template('test_dashboard.html',
+                          default_entity_id=DEFAULT_ENTITY_ID,
+                          auth_url=AUTH_URL,
+                          data_url=DATA_URL)
 
 
-@app.route('/api/identity')
-def get_identity():
-    """Get user identity"""
+@app.route('/docs')
+def docs():
+    """API documentation page"""
+    return render_template('api_docs.html',
+                          auth_url=AUTH_URL,
+                          data_url=DATA_URL)
+
+
+# ============ Test Endpoints ============
+
+@app.route('/api/test/auth', methods=['GET'])
+def test_auth():
+    """Test OAuth2 Authentication"""
     try:
-        entity_id = request.args.get('entity_id', ENTITY_ID)
-        result = api_request("/data/v1/identity", {"entity_id": entity_id})
-        return jsonify(result)
-    except Exception as e:
-        return jsonify({"error": str(e)}), 500
+        start_time = datetime.now()
 
-
-@app.route('/api/accounts')
-def get_accounts():
-    """Get all accounts with balances"""
-    try:
-        entity_id = request.args.get('entity_id', ENTITY_ID)
-
-        # Get accounts
-        accounts_result = api_request("/data/v1/accounts", {"entity_id": entity_id})
-        accounts = accounts_result.get("payload", {}).get("accounts", [])
-
-        # Get balance for each account
-        accounts_with_balance = []
-        for account in accounts:
-            try:
-                balance_result = api_request(
-                    "/data/v1/balance",
-                    {
-                        "entity_id": entity_id,
-                        "account_id": account["account_id"]
-                    }
-                )
-                account["balance"] = balance_result.get("payload", {}).get("balance", 0)
-                account["currency_code"] = balance_result.get("payload", {}).get("currency_code", "AED")
-            except:
-                account["balance"] = 0
-                account["currency_code"] = "AED"
-
-            accounts_with_balance.append(account)
-
-        return jsonify({"accounts": accounts_with_balance})
-    except Exception as e:
-        return jsonify({"error": str(e)}), 500
-
-
-@app.route('/api/transactions/<account_id>')
-def get_transactions(account_id):
-    """Get transactions for specific account"""
-    try:
-        entity_id = request.args.get('entity_id', ENTITY_ID)
-        result = api_request(
-            "/data/v1/transactions",
-            {
-                "entity_id": entity_id,
-                "account_id": account_id
-            }
-        )
-        return jsonify(result)
-    except Exception as e:
-        return jsonify({"error": str(e)}), 500
-
-
-@app.route('/api/analysis/<account_id>')
-def get_analysis(account_id):
-    """Get transaction analysis for account"""
-    try:
-        entity_id = request.args.get('entity_id', ENTITY_ID)
-
-        # Get transactions
-        result = api_request(
-            "/data/v1/transactions",
-            {
-                "entity_id": entity_id,
-                "account_id": account_id
-            }
+        response = requests.post(
+            f"{AUTH_URL}/oauth2/token",
+            headers={"Content-Type": "application/x-www-form-urlencoded"},
+            data={
+                "client_id": CLIENT_ID,
+                "client_secret": CLIENT_SECRET,
+                "grant_type": "client_credentials",
+                "scope": "api"
+            },
+            timeout=30
         )
 
-        transactions = result.get("payload", {}).get("transactions", [])
+        elapsed = (datetime.now() - start_time).total_seconds()
 
-        # Analyze transactions
-        analysis = {
-            "total_count": len(transactions),
-            "total_income": 0,
-            "total_expense": 0,
-            "by_category": defaultdict(lambda: {"count": 0, "amount": 0}),
-            "by_month": defaultdict(lambda: {"income": 0, "expense": 0}),
-            "top_expenses": [],
-            "recent_transactions": []
+        if response.status_code == 200:
+            token_data = response.json()
+            return jsonify(format_response(
+                success=True,
+                data={
+                    "access_token": token_data["access_token"][:50] + "...",
+                    "token_type": token_data.get("token_type"),
+                    "expires_in": token_data.get("expires_in"),
+                    "scope": token_data.get("scope"),
+                    "full_response": token_data
+                },
+                request_info={
+                    "url": f"{AUTH_URL}/oauth2/token",
+                    "method": "POST",
+                    "response_time": f"{elapsed:.2f}s",
+                    "status_code": response.status_code
+                }
+            ))
+        else:
+            return jsonify(format_response(
+                success=False,
+                error=response.text,
+                request_info={
+                    "url": f"{AUTH_URL}/oauth2/token",
+                    "method": "POST",
+                    "response_time": f"{elapsed:.2f}s",
+                    "status_code": response.status_code
+                }
+            )), response.status_code
+
+    except Exception as e:
+        return jsonify(format_response(
+            success=False,
+            error=str(e)
+        )), 500
+
+
+@app.route('/api/test/identity', methods=['GET'])
+def test_identity():
+    """Test Identity API"""
+    try:
+        entity_id = request.args.get('entity_id', DEFAULT_ENTITY_ID)
+
+        start_time = datetime.now()
+        token = get_access_token()
+
+        response = requests.post(
+            f"{DATA_URL}/data/v1/identity",
+            headers={
+                "Authorization": f"Bearer {token}",
+                "Content-Type": "application/json"
+            },
+            json={"entity_id": entity_id},
+            timeout=30
+        )
+
+        elapsed = (datetime.now() - start_time).total_seconds()
+
+        if response.status_code == 200:
+            return jsonify(format_response(
+                success=True,
+                data=response.json(),
+                request_info={
+                    "url": f"{DATA_URL}/data/v1/identity",
+                    "method": "POST",
+                    "params": {"entity_id": entity_id},
+                    "response_time": f"{elapsed:.2f}s",
+                    "status_code": response.status_code
+                }
+            ))
+        else:
+            return jsonify(format_response(
+                success=False,
+                error=response.text,
+                request_info={
+                    "url": f"{DATA_URL}/data/v1/identity",
+                    "method": "POST",
+                    "params": {"entity_id": entity_id},
+                    "response_time": f"{elapsed:.2f}s",
+                    "status_code": response.status_code
+                }
+            )), response.status_code
+
+    except Exception as e:
+        return jsonify(format_response(
+            success=False,
+            error=str(e)
+        )), 500
+
+
+@app.route('/api/test/accounts', methods=['GET'])
+def test_accounts():
+    """Test Accounts API"""
+    try:
+        entity_id = request.args.get('entity_id', DEFAULT_ENTITY_ID)
+
+        start_time = datetime.now()
+        token = get_access_token()
+
+        response = requests.post(
+            f"{DATA_URL}/data/v1/accounts",
+            headers={
+                "Authorization": f"Bearer {token}",
+                "Content-Type": "application/json"
+            },
+            json={"entity_id": entity_id},
+            timeout=30
+        )
+
+        elapsed = (datetime.now() - start_time).total_seconds()
+
+        if response.status_code == 200:
+            return jsonify(format_response(
+                success=True,
+                data=response.json(),
+                request_info={
+                    "url": f"{DATA_URL}/data/v1/accounts",
+                    "method": "POST",
+                    "params": {"entity_id": entity_id},
+                    "response_time": f"{elapsed:.2f}s",
+                    "status_code": response.status_code
+                }
+            ))
+        else:
+            return jsonify(format_response(
+                success=False,
+                error=response.text,
+                request_info={
+                    "url": f"{DATA_URL}/data/v1/accounts",
+                    "method": "POST",
+                    "params": {"entity_id": entity_id},
+                    "response_time": f"{elapsed:.2f}s",
+                    "status_code": response.status_code
+                }
+            )), response.status_code
+
+    except Exception as e:
+        return jsonify(format_response(
+            success=False,
+            error=str(e)
+        )), 500
+
+
+@app.route('/api/test/balance', methods=['GET'])
+def test_balance():
+    """Test Balance API"""
+    try:
+        entity_id = request.args.get('entity_id', DEFAULT_ENTITY_ID)
+        account_id = request.args.get('account_id')
+
+        if not account_id:
+            return jsonify(format_response(
+                success=False,
+                error="account_id is required"
+            )), 400
+
+        start_time = datetime.now()
+        token = get_access_token()
+
+        response = requests.post(
+            f"{DATA_URL}/data/v1/balance",
+            headers={
+                "Authorization": f"Bearer {token}",
+                "Content-Type": "application/json"
+            },
+            json={
+                "entity_id": entity_id,
+                "account_id": account_id
+            },
+            timeout=30
+        )
+
+        elapsed = (datetime.now() - start_time).total_seconds()
+
+        if response.status_code == 200:
+            return jsonify(format_response(
+                success=True,
+                data=response.json(),
+                request_info={
+                    "url": f"{DATA_URL}/data/v1/balance",
+                    "method": "POST",
+                    "params": {"entity_id": entity_id, "account_id": account_id},
+                    "response_time": f"{elapsed:.2f}s",
+                    "status_code": response.status_code
+                }
+            ))
+        else:
+            return jsonify(format_response(
+                success=False,
+                error=response.text,
+                request_info={
+                    "url": f"{DATA_URL}/data/v1/balance",
+                    "method": "POST",
+                    "params": {"entity_id": entity_id, "account_id": account_id},
+                    "response_time": f"{elapsed:.2f}s",
+                    "status_code": response.status_code
+                }
+            )), response.status_code
+
+    except Exception as e:
+        return jsonify(format_response(
+            success=False,
+            error=str(e)
+        )), 500
+
+
+@app.route('/api/test/transactions', methods=['GET'])
+def test_transactions():
+    """Test Transactions API"""
+    try:
+        entity_id = request.args.get('entity_id', DEFAULT_ENTITY_ID)
+        account_id = request.args.get('account_id')
+
+        if not account_id:
+            return jsonify(format_response(
+                success=False,
+                error="account_id is required"
+            )), 400
+
+        start_time = datetime.now()
+        token = get_access_token()
+
+        response = requests.post(
+            f"{DATA_URL}/data/v1/transactions",
+            headers={
+                "Authorization": f"Bearer {token}",
+                "Content-Type": "application/json"
+            },
+            json={
+                "entity_id": entity_id,
+                "account_id": account_id
+            },
+            timeout=30
+        )
+
+        elapsed = (datetime.now() - start_time).total_seconds()
+
+        if response.status_code == 200:
+            return jsonify(format_response(
+                success=True,
+                data=response.json(),
+                request_info={
+                    "url": f"{DATA_URL}/data/v1/transactions",
+                    "method": "POST",
+                    "params": {"entity_id": entity_id, "account_id": account_id},
+                    "response_time": f"{elapsed:.2f}s",
+                    "status_code": response.status_code
+                }
+            ))
+        else:
+            return jsonify(format_response(
+                success=False,
+                error=response.text,
+                request_info={
+                    "url": f"{DATA_URL}/data/v1/transactions",
+                    "method": "POST",
+                    "params": {"entity_id": entity_id, "account_id": account_id},
+                    "response_time": f"{elapsed:.2f}s",
+                    "status_code": response.status_code
+                }
+            )), response.status_code
+
+    except Exception as e:
+        return jsonify(format_response(
+            success=False,
+            error=str(e)
+        )), 500
+
+
+@app.route('/api/test/all', methods=['GET'])
+def test_all():
+    """Test all APIs in sequence"""
+    try:
+        entity_id = request.args.get('entity_id', DEFAULT_ENTITY_ID)
+        results = {}
+
+        # Test Auth
+        try:
+            auth_result = test_auth()
+            results['auth'] = json.loads(auth_result[0].data) if isinstance(auth_result, tuple) else json.loads(auth_result.data)
+        except Exception as e:
+            results['auth'] = {"success": False, "error": str(e)}
+
+        # Test Identity
+        try:
+            identity_result = test_identity()
+            results['identity'] = json.loads(identity_result[0].data) if isinstance(identity_result, tuple) else json.loads(identity_result.data)
+        except Exception as e:
+            results['identity'] = {"success": False, "error": str(e)}
+
+        # Test Accounts
+        try:
+            accounts_result = test_accounts()
+            results['accounts'] = json.loads(accounts_result[0].data) if isinstance(accounts_result, tuple) else json.loads(accounts_result.data)
+
+            # If accounts successful, test balance and transactions for first account
+            if results['accounts'].get('success'):
+                accounts = results['accounts'].get('data', {}).get('payload', {}).get('accounts', [])
+                if accounts:
+                    first_account_id = accounts[0].get('account_id')
+
+                    # Test Balance
+                    try:
+                        with app.test_request_context(f'/?entity_id={entity_id}&account_id={first_account_id}'):
+                            balance_result = test_balance()
+                            results['balance'] = json.loads(balance_result[0].data) if isinstance(balance_result, tuple) else json.loads(balance_result.data)
+                    except Exception as e:
+                        results['balance'] = {"success": False, "error": str(e)}
+
+                    # Test Transactions
+                    try:
+                        with app.test_request_context(f'/?entity_id={entity_id}&account_id={first_account_id}'):
+                            transactions_result = test_transactions()
+                            results['transactions'] = json.loads(transactions_result[0].data) if isinstance(transactions_result, tuple) else json.loads(transactions_result.data)
+                    except Exception as e:
+                        results['transactions'] = {"success": False, "error": str(e)}
+        except Exception as e:
+            results['accounts'] = {"success": False, "error": str(e)}
+
+        return jsonify(format_response(
+            success=True,
+            data=results
+        ))
+
+    except Exception as e:
+        return jsonify(format_response(
+            success=False,
+            error=str(e)
+        )), 500
+
+
+# ============ Download Endpoints ============
+
+@app.route('/api/download/<endpoint>/json', methods=['GET'])
+def download_json(endpoint):
+    """Download API response as JSON"""
+    try:
+        entity_id = request.args.get('entity_id', DEFAULT_ENTITY_ID)
+        account_id = request.args.get('account_id')
+
+        # Map endpoint to test function
+        test_functions = {
+            'auth': test_auth,
+            'identity': test_identity,
+            'accounts': test_accounts,
+            'balance': test_balance,
+            'transactions': test_transactions
         }
 
-        for txn in transactions:
-            amount = float(txn.get("amount", 0))
-            description = txn.get("description", "")
+        if endpoint not in test_functions:
+            return jsonify({"error": "Invalid endpoint"}), 400
 
-            # Auto-categorize transaction
-            category = categorize_transaction(description)
+        # Build query string
+        query = f'?entity_id={entity_id}'
+        if account_id and endpoint in ['balance', 'transactions']:
+            query += f'&account_id={account_id}'
 
-            # Add category to transaction object
-            txn["category"] = category
+        # Execute test
+        with app.test_request_context(query):
+            result = test_functions[endpoint]()
+            result_data = json.loads(result[0].data) if isinstance(result, tuple) else json.loads(result.data)
 
-            # Use timestamp if posted_date not available
-            posted_date = txn.get("posted_date") or txn.get("timestamp", "")
-            if posted_date:
-                # Extract date part if it's ISO format
-                posted_date = posted_date.split("T")[0]
+        # Create JSON file
+        json_str = json.dumps(result_data, indent=2, ensure_ascii=False)
 
-            # Income vs Expense
-            if amount > 0:
-                analysis["total_income"] += amount
-            else:
-                analysis["total_expense"] += abs(amount)
+        return Response(
+            json_str,
+            mimetype='application/json',
+            headers={
+                'Content-Disposition': f'attachment; filename=lean_{endpoint}_{datetime.now().strftime("%Y%m%d_%H%M%S")}.json'
+            }
+        )
 
-            # By category
-            analysis["by_category"][category]["count"] += 1
-            analysis["by_category"][category]["amount"] += abs(amount)
+    except Exception as e:
+        return jsonify({"error": str(e)}), 500
 
-            # By month
-            if posted_date:
-                try:
-                    month = datetime.strptime(posted_date, "%Y-%m-%d").strftime("%Y-%m")
-                    if amount > 0:
-                        analysis["by_month"][month]["income"] += amount
-                    else:
-                        analysis["by_month"][month]["expense"] += abs(amount)
-                except:
-                    pass
 
-        # Convert defaultdict to regular dict
-        analysis["by_category"] = dict(analysis["by_category"])
-        analysis["by_month"] = dict(sorted(analysis["by_month"].items()))
+@app.route('/api/download/<endpoint>/csv', methods=['GET'])
+def download_csv(endpoint):
+    """Download API response as CSV"""
+    try:
+        entity_id = request.args.get('entity_id', DEFAULT_ENTITY_ID)
+        account_id = request.args.get('account_id')
 
-        # Top 10 expenses
-        expenses = [txn for txn in transactions if float(txn.get("amount", 0)) < 0]
-        analysis["top_expenses"] = sorted(
-            expenses,
-            key=lambda x: abs(float(x.get("amount", 0))),
-            reverse=True
-        )[:10]
+        # Build query string
+        query = f'?entity_id={entity_id}'
+        if account_id and endpoint in ['balance', 'transactions']:
+            query += f'&account_id={account_id}'
 
-        # All transactions (not just 20)
-        analysis["all_transactions"] = transactions
+        # Get data based on endpoint
+        if endpoint == 'transactions':
+            with app.test_request_context(query):
+                result = test_transactions()
+                result_data = json.loads(result[0].data) if isinstance(result, tuple) else json.loads(result.data)
 
-        # Calculate additional statistics
-        if analysis["total_count"] > 0:
-            analysis["avg_expense"] = analysis["total_expense"] / analysis["total_count"] if analysis["total_count"] > 0 else 0
-            analysis["avg_income"] = analysis["total_income"] / analysis["total_count"] if analysis["total_count"] > 0 else 0
-            analysis["max_expense"] = max([abs(float(txn.get("amount", 0))) for txn in expenses]) if expenses else 0
+            if not result_data.get('success'):
+                return jsonify({"error": "Failed to fetch data"}), 500
 
-            incomes = [txn for txn in transactions if float(txn.get("amount", 0)) > 0]
-            analysis["max_income"] = max([float(txn.get("amount", 0)) for txn in incomes]) if incomes else 0
+            transactions = result_data.get('data', {}).get('payload', {}).get('transactions', [])
 
-            # Savings rate
-            if analysis["total_income"] > 0:
-                analysis["savings_rate"] = ((analysis["total_income"] - analysis["total_expense"]) / analysis["total_income"]) * 100
-            else:
-                analysis["savings_rate"] = 0
+            output = StringIO()
+            writer = csv.writer(output)
 
-            analysis["net_savings"] = analysis["total_income"] - analysis["total_expense"]
+            # Write header
+            writer.writerow(['ID', 'Date', 'Description', 'Amount', 'Currency', 'Pending', 'Reference'])
+
+            # Write data
+            for txn in transactions:
+                writer.writerow([
+                    txn.get('id', ''),
+                    txn.get('timestamp', '').split('T')[0],
+                    txn.get('description', ''),
+                    txn.get('amount', 0),
+                    txn.get('currency_code', 'AED'),
+                    txn.get('pending', False),
+                    txn.get('transaction_reference', '')
+                ])
+
+            output.seek(0)
+            return Response(
+                output.getvalue(),
+                mimetype='text/csv',
+                headers={
+                    'Content-Disposition': f'attachment; filename=lean_transactions_{datetime.now().strftime("%Y%m%d_%H%M%S")}.csv'
+                }
+            )
+
+        elif endpoint == 'accounts':
+            with app.test_request_context(query):
+                result = test_accounts()
+                result_data = json.loads(result[0].data) if isinstance(result, tuple) else json.loads(result.data)
+
+            if not result_data.get('success'):
+                return jsonify({"error": "Failed to fetch data"}), 500
+
+            accounts = result_data.get('data', {}).get('payload', {}).get('accounts', [])
+
+            output = StringIO()
+            writer = csv.writer(output)
+
+            # Write header
+            writer.writerow(['Account ID', 'Name', 'Type', 'Currency', 'IBAN', 'Account Number'])
+
+            # Write data
+            for acc in accounts:
+                writer.writerow([
+                    acc.get('account_id', ''),
+                    acc.get('name', ''),
+                    acc.get('type', ''),
+                    acc.get('currency_code', 'AED'),
+                    acc.get('iban', ''),
+                    acc.get('account_number', '')
+                ])
+
+            output.seek(0)
+            return Response(
+                output.getvalue(),
+                mimetype='text/csv',
+                headers={
+                    'Content-Disposition': f'attachment; filename=lean_accounts_{datetime.now().strftime("%Y%m%d_%H%M%S")}.csv'
+                }
+            )
+
         else:
-            analysis["avg_expense"] = 0
-            analysis["avg_income"] = 0
-            analysis["max_expense"] = 0
-            analysis["max_income"] = 0
-            analysis["savings_rate"] = 0
-            analysis["net_savings"] = 0
+            return jsonify({"error": "CSV export not supported for this endpoint"}), 400
 
-        return jsonify(analysis)
     except Exception as e:
         return jsonify({"error": str(e)}), 500
 
 
-@app.route('/api/download/<account_id>')
-def download_transactions(account_id):
-    """Download all transactions as CSV"""
-    try:
-        entity_id = request.args.get('entity_id', ENTITY_ID)
+# ============ Health Check ============
 
-        # Get user identity for filename
-        identity_result = api_request("/data/v1/identity", {"entity_id": entity_id})
-        full_name = identity_result.get("payload", {}).get("full_name", "User")
-        # Clean filename: replace spaces with underscores, remove special characters
-        safe_name = "".join(c if c.isalnum() or c in (' ', '_') else '' for c in full_name).replace(' ', '_')
-
-        # Get transactions
-        result = api_request(
-            "/data/v1/transactions",
-            {
-                "entity_id": entity_id,
-                "account_id": account_id
-            }
-        )
-
-        transactions = result.get("payload", {}).get("transactions", [])
-
-        # Create CSV
-        output = StringIO()
-        writer = csv.writer(output)
-
-        # Write header
-        writer.writerow([
-            'Date', 'Description', 'Amount', 'Currency', 'Type', 'Category',
-            'Merchant Name', 'Transaction ID', 'Account ID'
-        ])
-
-        # Write data
-        for txn in transactions:
-            amount = float(txn.get("amount", 0))
-            description = txn.get("description", "")
-            category = categorize_transaction(description)
-
-            posted_date = txn.get("posted_date") or txn.get("timestamp", "")
-            if posted_date:
-                posted_date = posted_date.split("T")[0]
-
-            transaction_type = "Income" if amount > 0 else "Expense"
-
-            writer.writerow([
-                posted_date,
-                description,
-                amount,
-                txn.get("currency_code", "AED"),
-                transaction_type,
-                category,
-                txn.get("merchant_name", ""),
-                txn.get("transaction_id", ""),
-                account_id
-            ])
-
-        # Create response
-        output.seek(0)
-        return Response(
-            output.getvalue(),
-            mimetype='text/csv',
-            headers={
-                'Content-Disposition': f'attachment; filename={safe_name}_transactions_{datetime.now().strftime("%Y%m%d")}.csv'
-            }
-        )
-    except Exception as e:
-        return jsonify({"error": str(e)}), 500
-
-
-@app.route('/api/download/all')
-def download_all_transactions():
-    """Download all transactions from all accounts as CSV"""
-    try:
-        entity_id = request.args.get('entity_id', ENTITY_ID)
-
-        # Get user identity for filename
-        identity_result = api_request("/data/v1/identity", {"entity_id": entity_id})
-        full_name = identity_result.get("payload", {}).get("full_name", "User")
-        # Clean filename: replace spaces with underscores, remove special characters
-        safe_name = "".join(c if c.isalnum() or c in (' ', '_') else '' for c in full_name).replace(' ', '_')
-
-        # Get all accounts
-        accounts_result = api_request("/data/v1/accounts", {"entity_id": entity_id})
-        accounts = accounts_result.get("payload", {}).get("accounts", [])
-
-        # Create CSV
-        output = StringIO()
-        writer = csv.writer(output)
-
-        # Write header
-        writer.writerow([
-            'Date', 'Description', 'Amount', 'Currency', 'Type', 'Category',
-            'Merchant Name', 'Transaction ID', 'Account ID', 'Account Name'
-        ])
-
-        # Collect transactions from all accounts
-        total_transactions = 0
-        for account in accounts:
-            account_id = account["account_id"]
-            account_name = account.get("name", "Unknown")
-
-            try:
-                # Get transactions for this account
-                result = api_request(
-                    "/data/v1/transactions",
-                    {
-                        "entity_id": entity_id,
-                        "account_id": account_id
-                    }
-                )
-
-                transactions = result.get("payload", {}).get("transactions", [])
-                total_transactions += len(transactions)
-
-                # Write data
-                for txn in transactions:
-                    amount = float(txn.get("amount", 0))
-                    description = txn.get("description", "")
-                    category = categorize_transaction(description)
-
-                    posted_date = txn.get("posted_date") or txn.get("timestamp", "")
-                    if posted_date:
-                        posted_date = posted_date.split("T")[0]
-
-                    transaction_type = "Income" if amount > 0 else "Expense"
-
-                    writer.writerow([
-                        posted_date,
-                        description,
-                        amount,
-                        txn.get("currency_code", "AED"),
-                        transaction_type,
-                        category,
-                        txn.get("merchant_name", ""),
-                        txn.get("transaction_id", ""),
-                        account_id,
-                        account_name
-                    ])
-            except Exception as e:
-                print(f"Error fetching transactions for account {account_id}: {e}")
-                continue
-
-        # Create response
-        output.seek(0)
-        return Response(
-            output.getvalue(),
-            mimetype='text/csv',
-            headers={
-                'Content-Disposition': f'attachment; filename={safe_name}_all_transactions_{datetime.now().strftime("%Y%m%d")}.csv'
-            }
-        )
-    except Exception as e:
-        return jsonify({"error": str(e)}), 500
+@app.route('/health')
+def health():
+    """Health check endpoint"""
+    return jsonify({
+        "status": "healthy",
+        "timestamp": datetime.now().isoformat(),
+        "environment": "sandbox" if "sandbox" in DATA_URL else "production"
+    })
 
 
 if __name__ == '__main__':
-    app.run(debug=True, host='0.0.0.0', port=5000)
+    port = int(os.getenv('PORT', 5000))
+    app.run(debug=False, host='0.0.0.0', port=port)

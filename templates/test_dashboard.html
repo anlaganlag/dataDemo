@@ -1,0 +1,549 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Lean API Testing Platform</title>
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+
+        :root {
+            --bg-primary: #0d1117;
+            --bg-secondary: #161b22;
+            --bg-tertiary: #21262d;
+            --text-primary: #c9d1d9;
+            --text-secondary: #8b949e;
+            --border-color: #30363d;
+            --accent-green: #238636;
+            --accent-blue: #1f6feb;
+            --accent-red: #da3633;
+            --accent-yellow: #d29922;
+        }
+
+        body {
+            background: var(--bg-primary);
+            color: var(--text-primary);
+            font-family: 'Consolas', 'Monaco', 'Courier New', monospace;
+            line-height: 1.6;
+            padding: 20px;
+        }
+
+        .container {
+            max-width: 1400px;
+            margin: 0 auto;
+        }
+
+        header {
+            background: var(--bg-secondary);
+            border: 1px solid var(--border-color);
+            border-radius: 6px;
+            padding: 20px;
+            margin-bottom: 20px;
+        }
+
+        h1 {
+            font-size: 24px;
+            margin-bottom: 8px;
+            color: var(--text-primary);
+        }
+
+        .subtitle {
+            color: var(--text-secondary);
+            font-size: 14px;
+        }
+
+        .nav {
+            display: flex;
+            gap: 10px;
+            margin-top: 15px;
+        }
+
+        .nav a {
+            color: var(--accent-blue);
+            text-decoration: none;
+            padding: 6px 12px;
+            border: 1px solid var(--border-color);
+            border-radius: 6px;
+            font-size: 14px;
+            transition: all 0.2s;
+        }
+
+        .nav a:hover {
+            background: var(--bg-tertiary);
+            border-color: var(--accent-blue);
+        }
+
+        .config-section {
+            background: var(--bg-secondary);
+            border: 1px solid var(--border-color);
+            border-radius: 6px;
+            padding: 20px;
+            margin-bottom: 20px;
+        }
+
+        .config-section h2 {
+            font-size: 16px;
+            margin-bottom: 15px;
+            color: var(--accent-green);
+        }
+
+        .input-group {
+            margin-bottom: 15px;
+        }
+
+        .input-group label {
+            display: block;
+            font-size: 13px;
+            color: var(--text-secondary);
+            margin-bottom: 5px;
+        }
+
+        input[type="text"] {
+            width: 100%;
+            background: var(--bg-primary);
+            border: 1px solid var(--border-color);
+            border-radius: 6px;
+            padding: 8px 12px;
+            color: var(--text-primary);
+            font-family: inherit;
+            font-size: 13px;
+        }
+
+        input[type="text"]:focus {
+            outline: none;
+            border-color: var(--accent-blue);
+        }
+
+        .api-grid {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(400px, 1fr));
+            gap: 20px;
+            margin-bottom: 20px;
+        }
+
+        .api-card {
+            background: var(--bg-secondary);
+            border: 1px solid var(--border-color);
+            border-radius: 6px;
+            padding: 20px;
+        }
+
+        .api-card h3 {
+            font-size: 14px;
+            color: var(--accent-blue);
+            margin-bottom: 10px;
+            display: flex;
+            align-items: center;
+            gap: 8px;
+        }
+
+        .api-card .endpoint {
+            font-size: 12px;
+            color: var(--text-secondary);
+            margin-bottom: 15px;
+            font-family: 'Courier New', monospace;
+        }
+
+        .button-group {
+            display: flex;
+            gap: 8px;
+            margin-bottom: 15px;
+        }
+
+        button {
+            background: var(--bg-tertiary);
+            border: 1px solid var(--border-color);
+            color: var(--text-primary);
+            padding: 8px 16px;
+            border-radius: 6px;
+            cursor: pointer;
+            font-family: inherit;
+            font-size: 13px;
+            transition: all 0.2s;
+        }
+
+        button:hover {
+            background: var(--accent-blue);
+            border-color: var(--accent-blue);
+        }
+
+        button.success {
+            background: var(--accent-green);
+            border-color: var(--accent-green);
+        }
+
+        button.download {
+            background: var(--bg-tertiary);
+            border-color: var(--border-color);
+        }
+
+        button.download:hover {
+            background: var(--accent-yellow);
+            border-color: var(--accent-yellow);
+        }
+
+        button:disabled {
+            opacity: 0.5;
+            cursor: not-allowed;
+        }
+
+        .response-container {
+            background: var(--bg-primary);
+            border: 1px solid var(--border-color);
+            border-radius: 6px;
+            padding: 12px;
+            max-height: 400px;
+            overflow-y: auto;
+            font-size: 12px;
+        }
+
+        .response-container pre {
+            margin: 0;
+            white-space: pre-wrap;
+            word-wrap: break-word;
+        }
+
+        .status {
+            display: inline-block;
+            padding: 2px 8px;
+            border-radius: 3px;
+            font-size: 11px;
+            font-weight: bold;
+        }
+
+        .status.success {
+            background: var(--accent-green);
+            color: white;
+        }
+
+        .status.error {
+            background: var(--accent-red);
+            color: white;
+        }
+
+        .status.pending {
+            background: var(--text-secondary);
+            color: white;
+        }
+
+        .loading {
+            display: inline-block;
+            width: 12px;
+            height: 12px;
+            border: 2px solid var(--border-color);
+            border-top-color: var(--accent-blue);
+            border-radius: 50%;
+            animation: spin 0.6s linear infinite;
+        }
+
+        @keyframes spin {
+            to { transform: rotate(360deg); }
+        }
+
+        .test-all-section {
+            background: var(--bg-secondary);
+            border: 2px solid var(--accent-green);
+            border-radius: 6px;
+            padding: 20px;
+            margin-bottom: 20px;
+            text-align: center;
+        }
+
+        .test-all-section h2 {
+            font-size: 18px;
+            color: var(--accent-green);
+            margin-bottom: 15px;
+        }
+
+        .test-all-section button {
+            font-size: 16px;
+            padding: 12px 32px;
+            background: var(--accent-green);
+            border-color: var(--accent-green);
+        }
+
+        .footer {
+            text-align: center;
+            color: var(--text-secondary);
+            font-size: 12px;
+            margin-top: 40px;
+            padding: 20px;
+            border-top: 1px solid var(--border-color);
+        }
+
+        .info-box {
+            background: var(--bg-tertiary);
+            border-left: 3px solid var(--accent-blue);
+            padding: 10px 15px;
+            margin-bottom: 15px;
+            font-size: 12px;
+        }
+    </style>
+</head>
+<body>
+    <div class="container">
+        <header>
+            <h1>🧪 Lean API Testing Platform</h1>
+            <p class="subtitle">Terminal-style API debugger | Dark mode | Complete testing suite</p>
+            <div class="nav">
+                <a href="/">Dashboard</a>
+                <a href="/docs">API Docs</a>
+                <a href="{{ auth_url }}" target="_blank">Auth Server ↗</a>
+                <a href="{{ data_url }}" target="_blank">Data Server ↗</a>
+            </div>
+        </header>
+
+        <div class="config-section">
+            <h2>⚙️ Configuration</h2>
+            <div class="input-group">
+                <label for="entity_id">Entity ID (Default Entity)</label>
+                <input type="text" id="entity_id" value="{{ default_entity_id }}" placeholder="Enter entity_id">
+            </div>
+            <div class="info-box">
+                💡 Tip: You can override the entity_id for each test. Account ID will be auto-filled when you test Accounts API.
+            </div>
+        </div>
+
+        <div class="test-all-section">
+            <h2>🚀 Quick Test All APIs</h2>
+            <button onclick="testAll()" id="testAllBtn">Run All Tests</button>
+        </div>
+
+        <div class="api-grid">
+            <!-- Auth API -->
+            <div class="api-card">
+                <h3><span>🔐</span> Authentication</h3>
+                <div class="endpoint">POST {{ auth_url }}/oauth2/token</div>
+                <div class="button-group">
+                    <button onclick="testAPI('auth')" id="authBtn">Test</button>
+                    <button class="download" onclick="downloadData('auth', 'json')">↓ JSON</button>
+                </div>
+                <div id="auth-status"></div>
+                <div class="response-container" id="auth-response">
+                    <pre>Click "Test" to run authentication test...</pre>
+                </div>
+            </div>
+
+            <!-- Identity API -->
+            <div class="api-card">
+                <h3><span>👤</span> Identity</h3>
+                <div class="endpoint">POST {{ data_url }}/data/v1/identity</div>
+                <div class="button-group">
+                    <button onclick="testAPI('identity')" id="identityBtn">Test</button>
+                    <button class="download" onclick="downloadData('identity', 'json')">↓ JSON</button>
+                </div>
+                <div id="identity-status"></div>
+                <div class="response-container" id="identity-response">
+                    <pre>Click "Test" to fetch user identity...</pre>
+                </div>
+            </div>
+
+            <!-- Accounts API -->
+            <div class="api-card">
+                <h3><span>🏦</span> Accounts</h3>
+                <div class="endpoint">POST {{ data_url }}/data/v1/accounts</div>
+                <div class="button-group">
+                    <button onclick="testAPI('accounts')" id="accountsBtn">Test</button>
+                    <button class="download" onclick="downloadData('accounts', 'json')">↓ JSON</button>
+                    <button class="download" onclick="downloadData('accounts', 'csv')">↓ CSV</button>
+                </div>
+                <div id="accounts-status"></div>
+                <div class="response-container" id="accounts-response">
+                    <pre>Click "Test" to fetch accounts...</pre>
+                </div>
+            </div>
+
+            <!-- Balance API -->
+            <div class="api-card">
+                <h3><span>💰</span> Balance</h3>
+                <div class="endpoint">POST {{ data_url }}/data/v1/balance</div>
+                <div class="input-group">
+                    <label for="balance_account_id">Account ID (required)</label>
+                    <input type="text" id="balance_account_id" placeholder="Select from Accounts API">
+                </div>
+                <div class="button-group">
+                    <button onclick="testAPI('balance')" id="balanceBtn">Test</button>
+                    <button class="download" onclick="downloadData('balance', 'json')">↓ JSON</button>
+                </div>
+                <div id="balance-status"></div>
+                <div class="response-container" id="balance-response">
+                    <pre>Enter account_id and click "Test"...</pre>
+                </div>
+            </div>
+
+            <!-- Transactions API -->
+            <div class="api-card">
+                <h3><span>💳</span> Transactions</h3>
+                <div class="endpoint">POST {{ data_url }}/data/v1/transactions</div>
+                <div class="input-group">
+                    <label for="transactions_account_id">Account ID (required)</label>
+                    <input type="text" id="transactions_account_id" placeholder="Select from Accounts API">
+                </div>
+                <div class="button-group">
+                    <button onclick="testAPI('transactions')" id="transactionsBtn">Test</button>
+                    <button class="download" onclick="downloadData('transactions', 'json')">↓ JSON</button>
+                    <button class="download" onclick="downloadData('transactions', 'csv')">↓ CSV</button>
+                </div>
+                <div id="transactions-status"></div>
+                <div class="response-container" id="transactions-response">
+                    <pre>Enter account_id and click "Test"...</pre>
+                </div>
+            </div>
+        </div>
+
+        <footer class="footer">
+            <p>Lean API Testing Platform | Built for internal team demonstration</p>
+            <p style="margin-top: 5px;">🔒 No data is stored or logged | All tests run in real-time</p>
+        </footer>
+    </div>
+
+    <script>
+        let lastAccountId = null;
+
+        async function testAPI(endpoint) {
+            const entityId = document.getElementById('entity_id').value;
+            const btn = document.getElementById(`${endpoint}Btn`);
+            const statusDiv = document.getElementById(`${endpoint}-status`);
+            const responseDiv = document.getElementById(`${endpoint}-response`);
+
+            // Build URL
+            let url = `/api/test/${endpoint}?entity_id=${entityId}`;
+
+            // Add account_id for balance and transactions
+            if (endpoint === 'balance') {
+                const accountId = document.getElementById('balance_account_id').value;
+                if (!accountId) {
+                    alert('Please enter an account_id for balance test');
+                    return;
+                }
+                url += `&account_id=${accountId}`;
+            }
+
+            if (endpoint === 'transactions') {
+                const accountId = document.getElementById('transactions_account_id').value;
+                if (!accountId) {
+                    alert('Please enter an account_id for transactions test');
+                    return;
+                }
+                url += `&account_id=${accountId}`;
+            }
+
+            // Show loading
+            btn.disabled = true;
+            btn.innerHTML = '<span class="loading"></span> Testing...';
+            statusDiv.innerHTML = '<span class="status pending">PENDING</span>';
+            responseDiv.innerHTML = '<pre>Loading...</pre>';
+
+            try {
+                const response = await fetch(url);
+                const data = await response.json();
+
+                // Update status
+                if (data.success) {
+                    statusDiv.innerHTML = `<span class="status success">SUCCESS</span> ${data.request ? data.request.response_time : ''}`;
+
+                    // Auto-fill account IDs for balance and transactions
+                    if (endpoint === 'accounts' && data.data && data.data.payload && data.data.payload.accounts) {
+                        const accounts = data.data.payload.accounts;
+                        if (accounts.length > 0) {
+                            lastAccountId = accounts[0].account_id;
+                            document.getElementById('balance_account_id').value = lastAccountId;
+                            document.getElementById('transactions_account_id').value = lastAccountId;
+                        }
+                    }
+                } else {
+                    statusDiv.innerHTML = `<span class="status error">ERROR</span> ${response.status}`;
+                }
+
+                // Display response
+                responseDiv.innerHTML = `<pre>${JSON.stringify(data, null, 2)}</pre>`;
+
+            } catch (error) {
+                statusDiv.innerHTML = '<span class="status error">ERROR</span>';
+                responseDiv.innerHTML = `<pre style="color: var(--accent-red);">Error: ${error.message}</pre>`;
+            } finally {
+                btn.disabled = false;
+                btn.textContent = 'Test';
+            }
+        }
+
+        async function testAll() {
+            const btn = document.getElementById('testAllBtn');
+            const entityId = document.getElementById('entity_id').value;
+
+            btn.disabled = true;
+            btn.innerHTML = '<span class="loading"></span> Running all tests...';
+
+            try {
+                const response = await fetch(`/api/test/all?entity_id=${entityId}`);
+                const data = await response.json();
+
+                if (data.success) {
+                    // Display results in each card
+                    for (const [endpoint, result] of Object.entries(data.data)) {
+                        const statusDiv = document.getElementById(`${endpoint}-status`);
+                        const responseDiv = document.getElementById(`${endpoint}-response`);
+
+                        if (statusDiv && responseDiv) {
+                            if (result.success) {
+                                statusDiv.innerHTML = `<span class="status success">SUCCESS</span> ${result.request ? result.request.response_time : ''}`;
+                            } else {
+                                statusDiv.innerHTML = '<span class="status error">ERROR</span>';
+                            }
+                            responseDiv.innerHTML = `<pre>${JSON.stringify(result, null, 2)}</pre>`;
+                        }
+                    }
+
+                    // Auto-fill account IDs
+                    const accountsResult = data.data.accounts;
+                    if (accountsResult && accountsResult.success && accountsResult.data.payload.accounts.length > 0) {
+                        const firstAccountId = accountsResult.data.payload.accounts[0].account_id;
+                        document.getElementById('balance_account_id').value = firstAccountId;
+                        document.getElementById('transactions_account_id').value = firstAccountId;
+                    }
+
+                    alert('✅ All tests completed! Check each card for results.');
+                } else {
+                    alert('❌ Test failed: ' + (data.error || 'Unknown error'));
+                }
+
+            } catch (error) {
+                alert('❌ Error running tests: ' + error.message);
+            } finally {
+                btn.disabled = false;
+                btn.textContent = 'Run All Tests';
+            }
+        }
+
+        function downloadData(endpoint, format) {
+            const entityId = document.getElementById('entity_id').value;
+            let url = `/api/download/${endpoint}/${format}?entity_id=${entityId}`;
+
+            // Add account_id for balance and transactions
+            if (endpoint === 'balance') {
+                const accountId = document.getElementById('balance_account_id').value;
+                if (!accountId) {
+                    alert('Please test Balance API first to get account data');
+                    return;
+                }
+                url += `&account_id=${accountId}`;
+            }
+
+            if (endpoint === 'transactions') {
+                const accountId = document.getElementById('transactions_account_id').value;
+                if (!accountId) {
+                    alert('Please test Transactions API first to get account data');
+                    return;
+                }
+                url += `&account_id=${accountId}`;
+            }
+
+            window.location.href = url;
+        }
+    </script>
+</body>
+</html>

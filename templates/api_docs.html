@@ -1,0 +1,461 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>API Documentation - Lean Testing Platform</title>
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+
+        :root {
+            --bg-primary: #0d1117;
+            --bg-secondary: #161b22;
+            --bg-tertiary: #21262d;
+            --text-primary: #c9d1d9;
+            --text-secondary: #8b949e;
+            --border-color: #30363d;
+            --accent-green: #238636;
+            --accent-blue: #1f6feb;
+            --accent-yellow: #d29922;
+        }
+
+        body {
+            background: var(--bg-primary);
+            color: var(--text-primary);
+            font-family: 'Consolas', 'Monaco', 'Courier New', monospace;
+            line-height: 1.6;
+            padding: 20px;
+        }
+
+        .container {
+            max-width: 1200px;
+            margin: 0 auto;
+        }
+
+        header {
+            background: var(--bg-secondary);
+            border: 1px solid var(--border-color);
+            border-radius: 6px;
+            padding: 20px;
+            margin-bottom: 20px;
+        }
+
+        h1 {
+            font-size: 24px;
+            margin-bottom: 8px;
+        }
+
+        .nav {
+            display: flex;
+            gap: 10px;
+            margin-top: 15px;
+        }
+
+        .nav a {
+            color: var(--accent-blue);
+            text-decoration: none;
+            padding: 6px 12px;
+            border: 1px solid var(--border-color);
+            border-radius: 6px;
+            font-size: 14px;
+        }
+
+        .nav a:hover {
+            background: var(--bg-tertiary);
+        }
+
+        .section {
+            background: var(--bg-secondary);
+            border: 1px solid var(--border-color);
+            border-radius: 6px;
+            padding: 20px;
+            margin-bottom: 20px;
+        }
+
+        h2 {
+            font-size: 18px;
+            color: var(--accent-green);
+            margin-bottom: 15px;
+        }
+
+        h3 {
+            font-size: 16px;
+            color: var(--accent-blue);
+            margin-top: 20px;
+            margin-bottom: 10px;
+        }
+
+        .endpoint {
+            background: var(--bg-primary);
+            border: 1px solid var(--border-color);
+            border-radius: 6px;
+            padding: 15px;
+            margin: 15px 0;
+        }
+
+        .method {
+            display: inline-block;
+            padding: 4px 8px;
+            border-radius: 3px;
+            font-size: 12px;
+            font-weight: bold;
+            margin-right: 10px;
+        }
+
+        .method.get {
+            background: var(--accent-blue);
+            color: white;
+        }
+
+        .method.post {
+            background: var(--accent-green);
+            color: white;
+        }
+
+        code {
+            background: var(--bg-tertiary);
+            padding: 2px 6px;
+            border-radius: 3px;
+            font-size: 13px;
+            color: var(--accent-yellow);
+        }
+
+        pre {
+            background: var(--bg-primary);
+            border: 1px solid var(--border-color);
+            border-radius: 6px;
+            padding: 15px;
+            overflow-x: auto;
+            margin: 10px 0;
+            font-size: 13px;
+        }
+
+        table {
+            width: 100%;
+            border-collapse: collapse;
+            margin: 15px 0;
+        }
+
+        th, td {
+            padding: 10px;
+            text-align: left;
+            border-bottom: 1px solid var(--border-color);
+        }
+
+        th {
+            color: var(--accent-green);
+            font-size: 13px;
+        }
+
+        td {
+            font-size: 13px;
+        }
+
+        .info-box {
+            background: var(--bg-tertiary);
+            border-left: 3px solid var(--accent-blue);
+            padding: 12px 15px;
+            margin: 15px 0;
+            font-size: 13px;
+        }
+
+        .warning-box {
+            background: var(--bg-tertiary);
+            border-left: 3px solid var(--accent-yellow);
+            padding: 12px 15px;
+            margin: 15px 0;
+            font-size: 13px;
+        }
+    </style>
+</head>
+<body>
+    <div class="container">
+        <header>
+            <h1>📚 API Documentation</h1>
+            <p class="subtitle">Complete reference for Lean API Testing Platform</p>
+            <div class="nav">
+                <a href="/">← Back to Dashboard</a>
+            </div>
+        </header>
+
+        <div class="section">
+            <h2>🎯 Overview</h2>
+            <p>This testing platform provides a simple interface to test all Lean Technologies APIs. All endpoints return standardized JSON responses with request metadata.</p>
+
+            <div class="info-box">
+                <strong>Base URL:</strong> Your deployed application URL<br>
+                <strong>Lean Auth:</strong> {{ auth_url }}<br>
+                <strong>Lean Data:</strong> {{ data_url }}
+            </div>
+        </div>
+
+        <div class="section">
+            <h2>🔐 Test Endpoints</h2>
+
+            <div class="endpoint">
+                <h3>1. Test Authentication</h3>
+                <p><span class="method get">GET</span><code>/api/test/auth</code></p>
+                <p>Tests OAuth2 authentication with Lean API.</p>
+
+                <h4 style="font-size: 14px; margin-top: 15px; color: var(--text-secondary);">Parameters:</h4>
+                <p>None required</p>
+
+                <h4 style="font-size: 14px; margin-top: 15px; color: var(--text-secondary);">Example Request:</h4>
+                <pre>curl http://your-app.com/api/test/auth</pre>
+
+                <h4 style="font-size: 14px; margin-top: 15px; color: var(--text-secondary);">Example Response:</h4>
+                <pre>{
+  "success": true,
+  "timestamp": "2025-10-08T12:00:00",
+  "request": {
+    "url": "{{ auth_url }}/oauth2/token",
+    "method": "POST",
+    "response_time": "5.23s",
+    "status_code": 200
+  },
+  "data": {
+    "access_token": "eyJhbGc...",
+    "token_type": "Bearer",
+    "expires_in": 3599
+  }
+}</pre>
+            </div>
+
+            <div class="endpoint">
+                <h3>2. Test Identity API</h3>
+                <p><span class="method get">GET</span><code>/api/test/identity</code></p>
+                <p>Fetches user identity information from Lean.</p>
+
+                <h4 style="font-size: 14px; margin-top: 15px; color: var(--text-secondary);">Query Parameters:</h4>
+                <table>
+                    <tr>
+                        <th>Parameter</th>
+                        <th>Type</th>
+                        <th>Required</th>
+                        <th>Description</th>
+                    </tr>
+                    <tr>
+                        <td><code>entity_id</code></td>
+                        <td>string</td>
+                        <td>No</td>
+                        <td>Entity ID (uses default if not provided)</td>
+                    </tr>
+                </table>
+
+                <h4 style="font-size: 14px; margin-top: 15px; color: var(--text-secondary);">Example Request:</h4>
+                <pre>curl "http://your-app.com/api/test/identity?entity_id=8acb1229-7fc0-4ef2-8c76-e45b990b2bff"</pre>
+            </div>
+
+            <div class="endpoint">
+                <h3>3. Test Accounts API</h3>
+                <p><span class="method get">GET</span><code>/api/test/accounts</code></p>
+                <p>Retrieves all bank accounts for an entity.</p>
+
+                <h4 style="font-size: 14px; margin-top: 15px; color: var(--text-secondary);">Query Parameters:</h4>
+                <table>
+                    <tr>
+                        <th>Parameter</th>
+                        <th>Type</th>
+                        <th>Required</th>
+                        <th>Description</th>
+                    </tr>
+                    <tr>
+                        <td><code>entity_id</code></td>
+                        <td>string</td>
+                        <td>No</td>
+                        <td>Entity ID (uses default if not provided)</td>
+                    </tr>
+                </table>
+            </div>
+
+            <div class="endpoint">
+                <h3>4. Test Balance API</h3>
+                <p><span class="method get">GET</span><code>/api/test/balance</code></p>
+                <p>Gets the balance for a specific account.</p>
+
+                <h4 style="font-size: 14px; margin-top: 15px; color: var(--text-secondary);">Query Parameters:</h4>
+                <table>
+                    <tr>
+                        <th>Parameter</th>
+                        <th>Type</th>
+                        <th>Required</th>
+                        <th>Description</th>
+                    </tr>
+                    <tr>
+                        <td><code>entity_id</code></td>
+                        <td>string</td>
+                        <td>No</td>
+                        <td>Entity ID</td>
+                    </tr>
+                    <tr>
+                        <td><code>account_id</code></td>
+                        <td>string</td>
+                        <td>Yes</td>
+                        <td>Account ID to check balance</td>
+                    </tr>
+                </table>
+
+                <div class="warning-box">
+                    ⚠️ <code>account_id</code> is required. Get it from Accounts API first.
+                </div>
+            </div>
+
+            <div class="endpoint">
+                <h3>5. Test Transactions API</h3>
+                <p><span class="method get">GET</span><code>/api/test/transactions</code></p>
+                <p>Fetches transaction history for a specific account.</p>
+
+                <h4 style="font-size: 14px; margin-top: 15px; color: var(--text-secondary);">Query Parameters:</h4>
+                <table>
+                    <tr>
+                        <th>Parameter</th>
+                        <th>Type</th>
+                        <th>Required</th>
+                        <th>Description</th>
+                    </tr>
+                    <tr>
+                        <td><code>entity_id</code></td>
+                        <td>string</td>
+                        <td>No</td>
+                        <td>Entity ID</td>
+                    </tr>
+                    <tr>
+                        <td><code>account_id</code></td>
+                        <td>string</td>
+                        <td>Yes</td>
+                        <td>Account ID to fetch transactions</td>
+                    </tr>
+                </table>
+            </div>
+
+            <div class="endpoint">
+                <h3>6. Test All APIs</h3>
+                <p><span class="method get">GET</span><code>/api/test/all</code></p>
+                <p>Runs all tests in sequence and returns combined results.</p>
+
+                <h4 style="font-size: 14px; margin-top: 15px; color: var(--text-secondary);">Query Parameters:</h4>
+                <table>
+                    <tr>
+                        <th>Parameter</th>
+                        <th>Type</th>
+                        <th>Required</th>
+                        <th>Description</th>
+                    </tr>
+                    <tr>
+                        <td><code>entity_id</code></td>
+                        <td>string</td>
+                        <td>No</td>
+                        <td>Entity ID (uses default if not provided)</td>
+                    </tr>
+                </table>
+
+                <div class="info-box">
+                    💡 This endpoint automatically tests Auth, Identity, Accounts, and if accounts exist, it also tests Balance and Transactions for the first account.
+                </div>
+            </div>
+        </div>
+
+        <div class="section">
+            <h2>📥 Download Endpoints</h2>
+
+            <div class="endpoint">
+                <h3>Download as JSON</h3>
+                <p><span class="method get">GET</span><code>/api/download/{endpoint}/json</code></p>
+                <p>Downloads API response as JSON file.</p>
+
+                <h4 style="font-size: 14px; margin-top: 15px; color: var(--text-secondary);">Parameters:</h4>
+                <ul style="margin-left: 20px; font-size: 13px;">
+                    <li><code>endpoint</code>: One of: auth, identity, accounts, balance, transactions</li>
+                    <li><code>entity_id</code>: Query parameter (optional)</li>
+                    <li><code>account_id</code>: Query parameter (required for balance/transactions)</li>
+                </ul>
+
+                <h4 style="font-size: 14px; margin-top: 15px; color: var(--text-secondary);">Example:</h4>
+                <pre>curl "http://your-app.com/api/download/identity/json?entity_id=xxx" -o identity.json</pre>
+            </div>
+
+            <div class="endpoint">
+                <h3>Download as CSV</h3>
+                <p><span class="method get">GET</span><code>/api/download/{endpoint}/csv</code></p>
+                <p>Downloads API response as CSV file.</p>
+
+                <h4 style="font-size: 14px; margin-top: 15px; color: var(--text-secondary);">Supported Endpoints:</h4>
+                <ul style="margin-left: 20px; font-size: 13px;">
+                    <li><code>accounts</code> - Account list with details</li>
+                    <li><code>transactions</code> - Transaction history</li>
+                </ul>
+
+                <div class="warning-box">
+                    ⚠️ CSV export is only available for <code>accounts</code> and <code>transactions</code> endpoints.
+                </div>
+            </div>
+        </div>
+
+        <div class="section">
+            <h2>🏥 Health Check</h2>
+            <div class="endpoint">
+                <p><span class="method get">GET</span><code>/health</code></p>
+                <p>Health check endpoint for monitoring.</p>
+
+                <h4 style="font-size: 14px; margin-top: 15px; color: var(--text-secondary);">Response:</h4>
+                <pre>{
+  "status": "healthy",
+  "timestamp": "2025-10-08T12:00:00",
+  "environment": "sandbox"
+}</pre>
+            </div>
+        </div>
+
+        <div class="section">
+            <h2>⚙️ Configuration</h2>
+            <p>The platform uses environment variables for configuration:</p>
+
+            <table>
+                <tr>
+                    <th>Variable</th>
+                    <th>Description</th>
+                    <th>Default</th>
+                </tr>
+                <tr>
+                    <td><code>LEAN_AUTH_URL</code></td>
+                    <td>Lean authentication server</td>
+                    <td>{{ auth_url }}</td>
+                </tr>
+                <tr>
+                    <td><code>LEAN_DATA_URL</code></td>
+                    <td>Lean data API server</td>
+                    <td>{{ data_url }}</td>
+                </tr>
+                <tr>
+                    <td><code>LEAN_CLIENT_ID</code></td>
+                    <td>OAuth client ID</td>
+                    <td>(from env)</td>
+                </tr>
+                <tr>
+                    <td><code>LEAN_CLIENT_SECRET</code></td>
+                    <td>OAuth client secret</td>
+                    <td>(from env)</td>
+                </tr>
+                <tr>
+                    <td><code>LEAN_ENTITY_ID</code></td>
+                    <td>Default entity ID</td>
+                    <td>(from env)</td>
+                </tr>
+                <tr>
+                    <td><code>PORT</code></td>
+                    <td>Server port</td>
+                    <td>5000</td>
+                </tr>
+            </table>
+        </div>
+
+        <footer style="text-align: center; padding: 20px; margin-top: 40px; border-top: 1px solid var(--border-color); color: var(--text-secondary); font-size: 12px;">
+            <p>Lean API Testing Platform Documentation</p>
+        </footer>
+    </div>
+</body>
+</html>
