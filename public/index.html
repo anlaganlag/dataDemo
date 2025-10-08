@@ -1,0 +1,264 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Lean Demo - 银行账户连接</title>
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+
+        body {
+            font-family: -apple-system, BlinkMacSystemFont, 'Segoe UI', Arial, sans-serif;
+            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+            min-height: 100vh;
+            display: flex;
+            justify-content: center;
+            align-items: center;
+            padding: 20px;
+        }
+
+        .container {
+            background: white;
+            border-radius: 20px;
+            padding: 40px;
+            max-width: 600px;
+            width: 100%;
+            box-shadow: 0 20px 60px rgba(0, 0, 0, 0.3);
+        }
+
+        h1 {
+            color: #333;
+            margin-bottom: 10px;
+            font-size: 28px;
+        }
+
+        .subtitle {
+            color: #666;
+            margin-bottom: 30px;
+            font-size: 14px;
+        }
+
+        .btn {
+            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+            color: white;
+            border: none;
+            padding: 15px 30px;
+            border-radius: 10px;
+            font-size: 16px;
+            cursor: pointer;
+            width: 100%;
+            font-weight: 600;
+            transition: transform 0.2s, box-shadow 0.2s;
+        }
+
+        .btn:hover {
+            transform: translateY(-2px);
+            box-shadow: 0 10px 20px rgba(102, 126, 234, 0.4);
+        }
+
+        .btn:disabled {
+            opacity: 0.6;
+            cursor: not-allowed;
+        }
+
+        #result {
+            margin-top: 30px;
+            padding: 20px;
+            background: #f8f9fa;
+            border-radius: 10px;
+            display: none;
+        }
+
+        #result.show {
+            display: block;
+        }
+
+        .account-card {
+            background: white;
+            padding: 15px;
+            margin: 10px 0;
+            border-radius: 8px;
+            border-left: 4px solid #667eea;
+        }
+
+        .account-name {
+            font-weight: 600;
+            color: #333;
+            margin-bottom: 5px;
+        }
+
+        .account-balance {
+            font-size: 24px;
+            color: #667eea;
+            font-weight: 700;
+        }
+
+        .account-number {
+            color: #999;
+            font-size: 12px;
+            margin-top: 5px;
+        }
+
+        .loading {
+            text-align: center;
+            color: #666;
+        }
+
+        .error {
+            background: #fee;
+            color: #c33;
+            padding: 15px;
+            border-radius: 8px;
+            margin-top: 20px;
+        }
+
+        .info {
+            background: #e3f2fd;
+            color: #1976d2;
+            padding: 15px;
+            border-radius: 8px;
+            margin-bottom: 20px;
+            font-size: 14px;
+        }
+    </style>
+</head>
+<body>
+    <div class="container">
+        <h1>🏦 Lean Technologies Demo</h1>
+        <p class="subtitle">连接你的银行账户，查看余额和交易信息</p>
+
+        <div class="info">
+            ℹ️ 已配置 OAuth2 认证，点击按钮开始连接银行账户（沙盒测试模式）
+        </div>
+
+        <button id="connectBtn" class="btn" onclick="connectBank()">
+            🔗 连接银行账户
+        </button>
+
+        <div id="result"></div>
+    </div>
+
+    <script src="https://cdn.leantech.me/link/sdk/web/v2/stable/lean-sdk.js"></script>
+    <script>
+        let customerId = null;
+
+        async function connectBank() {
+            const btn = document.getElementById('connectBtn');
+            const result = document.getElementById('result');
+
+            btn.disabled = true;
+            result.innerHTML = '<div class="loading">正在初始化...</div>';
+            result.classList.add('show');
+
+            try {
+                // 1. 获取 Access Token
+                const tokenResponse = await fetch('/api/app-token');
+                if (!tokenResponse.ok) {
+                    throw new Error('获取 Token 失败，请检查 OAuth2 配置');
+                }
+                const tokenData = await tokenResponse.json();
+                const appToken = tokenData.app_token;
+
+                console.log('✅ Access Token 获取成功');
+
+                // 2. 创建客户
+                const customerResponse = await fetch('/api/create-customer', {
+                    method: 'POST',
+                    headers: {
+                        'Content-Type': 'application/json'
+                    }
+                });
+
+                if (!customerResponse.ok) {
+                    const errorData = await customerResponse.json();
+                    console.error('创建客户失败:', errorData);
+                    throw new Error('创建客户失败: ' + (errorData.details?.message || '请检查配置'));
+                }
+
+                const customerData = await customerResponse.json();
+                customerId = customerData.customer_id;
+
+                console.log('✅ 客户创建成功:', customerId);
+
+                // 3. 初始化 Lean Link SDK
+                const link = Lean.Link({
+                    app_token: appToken,  // 使用从后端获取的真实 token
+                    customer_id: customerId,
+                    permissions: ['identity', 'accounts', 'balance', 'transactions'],
+                    sandbox: true, // 沙盒模式用于测试
+                    callback: async (response) => {
+                        console.log('连接回调:', response);
+
+                        if (response.status === 'SUCCESS') {
+                            result.innerHTML = '<div class="loading">正在获取账户信息...</div>';
+                            await loadAccounts();
+                        } else if (response.status === 'ERROR') {
+                            result.innerHTML = `<div class="error">连接失败: ${response.message || '未知错误'}</div>`;
+                            btn.disabled = false;
+                        }
+                    },
+                    exit: (response) => {
+                        console.log('用户退出:', response);
+                        if (response.status === 'CANCELLED') {
+                            result.innerHTML = '<div class="error">用户取消了连接</div>';
+                        }
+                        btn.disabled = false;
+                    }
+                });
+
+                // 4. 打开连接界面
+                link.open();
+                result.innerHTML = '<div class="loading">请在弹窗中选择银行并完成连接...</div>';
+
+            } catch (error) {
+                console.error('错误:', error);
+                result.innerHTML = `<div class="error">${error.message}</div>`;
+                btn.disabled = false;
+            }
+        }
+
+        async function loadAccounts() {
+            try {
+                const response = await fetch(`/api/accounts/${customerId}`);
+                const data = await response.json();
+
+                if (data.accounts && data.accounts.length > 0) {
+                    let html = '<h3 style="margin-bottom: 15px;">✅ 账户信息</h3>';
+
+                    data.accounts.forEach(account => {
+                        html += `
+                            <div class="account-card">
+                                <div class="account-name">${account.name || '银行账户'}</div>
+                                <div class="account-balance">
+                                    ${account.balance?.current || '0'} ${account.balance?.currency || 'AED'}
+                                </div>
+                                <div class="account-number">
+                                    账户类型: ${account.type || 'N/A'} |
+                                    账号: ${account.account_number || 'N/A'}
+                                </div>
+                            </div>
+                        `;
+                    });
+
+                    document.getElementById('result').innerHTML = html;
+                } else {
+                    document.getElementById('result').innerHTML =
+                        '<div class="error">未找到账户信息，请稍后再试</div>';
+                }
+
+                document.getElementById('connectBtn').disabled = false;
+
+            } catch (error) {
+                console.error('获取账户失败:', error);
+                document.getElementById('result').innerHTML =
+                    `<div class="error">获取账户信息失败: ${error.message}</div>`;
+                document.getElementById('connectBtn').disabled = false;
+            }
+        }
+    </script>
+</body>
+</html>

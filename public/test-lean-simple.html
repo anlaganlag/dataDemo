@@ -1,0 +1,148 @@
+<!DOCTYPE html>
+<html>
+<head>
+    <meta charset="UTF-8">
+    <title>Lean SDK Test - Minimal</title>
+    <style>
+        body {
+            font-family: Arial, sans-serif;
+            max-width: 600px;
+            margin: 50px auto;
+            padding: 20px;
+        }
+        button {
+            background: #1beb75;
+            color: #001E26;
+            border: none;
+            padding: 15px 30px;
+            font-size: 16px;
+            font-weight: bold;
+            border-radius: 8px;
+            cursor: pointer;
+            margin: 10px 0;
+        }
+        button:disabled {
+            opacity: 0.5;
+            cursor: not-allowed;
+        }
+        .info {
+            background: #f0f0f0;
+            padding: 15px;
+            border-radius: 8px;
+            margin: 10px 0;
+        }
+    </style>
+</head>
+<body>
+    <h1>Lean SDK - Minimal Test</h1>
+
+    <div class="info">
+        <strong>Instructions:</strong>
+        <ol>
+            <li>Click "Create Customer"</li>
+            <li>Click "Connect Bank"</li>
+            <li>Select "Lean Mock Bank"</li>
+            <li>Use credentials: sanakemmer9923 / zLJxcoBq</li>
+        </ol>
+    </div>
+
+    <button id="createBtn" onclick="createCustomer()">Create Customer</button>
+    <button id="connectBtn" onclick="connectBank()" disabled>Connect Bank</button>
+
+    <div id="status"></div>
+
+    <!-- Lean SDK -->
+    <script src="Lean.min.js"></script>
+
+    <script>
+        let customerId = null;
+        let accessToken = null;
+        const APP_ID = '826e0733-718b-473a-a563-fa5b7965604b';
+
+        // Check if SDK loaded
+        window.addEventListener('load', function() {
+            setTimeout(function() {
+                if (typeof Lean !== 'undefined') {
+                    console.log('✅ Lean SDK loaded');
+                    document.getElementById('status').innerHTML = '<div class="info">✅ SDK Ready</div>';
+                } else {
+                    console.error('❌ Lean SDK not loaded');
+                    document.getElementById('status').innerHTML = '<div style="color: red;">❌ SDK Failed</div>';
+                }
+            }, 1000);
+        });
+
+        // Global callback
+        window.leanCallback = function(response) {
+            console.log('📬 Lean Callback:', response);
+            alert('Connection Status: ' + response.status);
+        };
+
+        async function createCustomer() {
+            const btn = document.getElementById('createBtn');
+            const status = document.getElementById('status');
+
+            btn.disabled = true;
+            status.innerHTML = '<div class="info">Creating customer...</div>';
+
+            try {
+                const response = await fetch('http://127.0.0.1:8000/api/customers/create', {
+                    method: 'POST',
+                    headers: { 'Content-Type': 'application/json' }
+                });
+
+                const data = await response.json();
+                customerId = data.customer_id;
+
+                console.log('✅ Customer:', customerId);
+                status.innerHTML = '<div class="info">✅ Customer: ' + customerId + '</div>';
+
+                document.getElementById('connectBtn').disabled = false;
+            } catch (error) {
+                console.error('❌ Error:', error);
+                status.innerHTML = '<div style="color: red;">❌ Error: ' + error.message + '</div>';
+                btn.disabled = false;
+            }
+        }
+
+        async function connectBank() {
+            if (!customerId) {
+                alert('Please create customer first');
+                return;
+            }
+
+            const btn = document.getElementById('connectBtn');
+            const status = document.getElementById('status');
+
+            btn.disabled = true;
+            status.innerHTML = '<div class="info">Getting token...</div>';
+
+            try {
+                // Get access token
+                const response = await fetch('http://127.0.0.1:8000/api/customers/' + customerId + '/connect-config');
+                const config = await response.json();
+
+                accessToken = config.app_token;
+
+                console.log('✅ Config:', config);
+                status.innerHTML = '<div class="info">Opening Lean SDK...</div>';
+
+                // Call Lean SDK
+                Lean.connect({
+                    app_token: config.app_id,
+                    access_token: accessToken,
+                    customer_id: customerId,
+                    permissions: ['identity', 'accounts', 'balance', 'transactions'],
+                    sandbox: true,
+                    callback: 'leanCallback'
+                });
+
+            } catch (error) {
+                console.error('❌ Error:', error);
+                status.innerHTML = '<div style="color: red;">❌ Error: ' + error.message + '</div>';
+                btn.disabled = false;
+            }
+        }
+    </script>
+</body>
+</html>

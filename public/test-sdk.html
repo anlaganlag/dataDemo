@@ -1,0 +1,24 @@
+<!DOCTYPE html>
+<html>
+<head>
+    <meta charset="UTF-8">
+    <title>Test Lean SDK</title>
+</head>
+<body>
+    <h1>Testing Lean SDK Proxy</h1>
+    <div id="status">Loading...</div>
+
+    <script src="http://127.0.0.1:8000/api/lean-sdk.js"></script>
+    <script>
+        window.addEventListener('load', function() {
+            const status = document.getElementById('status');
+            if (typeof Lean !== 'undefined') {
+                status.innerHTML = '<p style="color: green;">✅ Lean SDK loaded successfully!</p>' +
+                                  '<p>Available methods: ' + Object.keys(Lean).join(', ') + '</p>';
+            } else {
+                status.innerHTML = '<p style="color: red;">❌ Lean SDK not loaded</p>';
+            }
+        });
+    </script>
+</body>
+</html>

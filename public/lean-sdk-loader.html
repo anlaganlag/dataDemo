@@ -1,0 +1,62 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+    <meta charset="UTF-8">
+    <title>Lean SDK Loader Test</title>
+</head>
+<body>
+    <h1>Testing Lean SDK Loading...</h1>
+    <div id="status">Loading...</div>
+    
+    <!-- 测试不同的SDK路径 -->
+    <script>
+        console.log('🧪 Testing Lean SDK loading...');
+        
+        const sdkUrls = [
+            'https://cdn.leantech.me/link/sdk/web/v2/stable/lean-sdk.js',
+            'https://cdn.leantech.me/link/sdk/web/stable/lean-sdk.js',
+            'https://cdn.leantech.me/link/sdk/lean-sdk.js'
+        ];
+        
+        let currentIndex = 0;
+        
+        function tryNextSDK() {
+            if (currentIndex >= sdkUrls.length) {
+                document.getElementById('status').innerHTML = '❌ All SDK URLs failed to load';
+                console.error('❌ Cannot load Lean SDK from any source');
+                return;
+            }
+            
+            const url = sdkUrls[currentIndex];
+            console.log(`Trying: ${url}`);
+            
+            const script = document.createElement('script');
+            script.src = url;
+            
+            script.onload = function() {
+                if (typeof Lean !== 'undefined') {
+                    document.getElementById('status').innerHTML = `✅ SDK loaded successfully from:<br>${url}`;
+                    console.log('✅ Lean SDK loaded:', Lean);
+                    console.log('Available methods:', Object.keys(Lean));
+                } else {
+                    console.error('Script loaded but Lean is undefined');
+                    currentIndex++;
+                    tryNextSDK();
+                }
+            };
+            
+            script.onerror = function(e) {
+                console.error(`❌ Failed to load from: ${url}`, e);
+                currentIndex++;
+                tryNextSDK();
+            };
+            
+            document.head.appendChild(script);
+        }
+        
+        // 开始测试
+        tryNextSDK();
+    </script>
+</body>
+</html>
+

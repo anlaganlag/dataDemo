@@ -1,0 +1,317 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Lean Portal配置测试</title>
+    <style>
+        body {
+            font-family: Arial, sans-serif;
+            max-width: 800px;
+            margin: 50px auto;
+            padding: 20px;
+            background: #f5f5f5;
+        }
+        .container {
+            background: white;
+            padding: 30px;
+            border-radius: 10px;
+            box-shadow: 0 2px 10px rgba(0,0,0,0.1);
+        }
+        h1 {
+            color: #1beb75;
+            border-bottom: 3px solid #1beb75;
+            padding-bottom: 10px;
+        }
+        .info-box {
+            background: #e3f2fd;
+            border-left: 4px solid #2196f3;
+            padding: 15px;
+            margin: 20px 0;
+        }
+        .code-box {
+            background: #f4f4f4;
+            border: 1px solid #ddd;
+            padding: 15px;
+            border-radius: 5px;
+            font-family: monospace;
+            margin: 15px 0;
+            overflow-x: auto;
+        }
+        button {
+            background: #1beb75;
+            color: #001E26;
+            border: none;
+            padding: 15px 30px;
+            font-size: 16px;
+            font-weight: bold;
+            border-radius: 8px;
+            cursor: pointer;
+            margin: 10px 0;
+            width: 100%;
+        }
+        button:hover {
+            background: #17d669;
+        }
+        button:disabled {
+            opacity: 0.6;
+            cursor: not-allowed;
+        }
+        .result {
+            margin-top: 20px;
+            padding: 15px;
+            border-radius: 5px;
+        }
+        .success {
+            background: #d4edda;
+            color: #155724;
+            border: 1px solid #c3e6cb;
+        }
+        .error {
+            background: #f8d7da;
+            color: #721c24;
+            border: 1px solid #f5c6cb;
+        }
+        .credentials {
+            background: #fff3cd;
+            border-left: 4px solid #ffc107;
+            padding: 15px;
+            margin: 20px 0;
+        }
+    </style>
+</head>
+<body>
+    <div class="container">
+        <h1>🏦 Lean Portal 配置测试</h1>
+        
+        <div class="info-box">
+            <strong>📚 配置来源:</strong> 
+            <a href="https://dev.leantech.me/id/826e0733-718b-473a-a563-fa5b7965604b" target="_blank">
+                Lean Developer Portal
+            </a>
+            <br><br>
+            使用Portal提供的<strong>精确配置</strong>进行测试
+        </div>
+
+        <div class="code-box">
+<strong>Portal提供的配置:</strong>
+Lean.connect({
+  app_token: '826e0733-718b-473a-a563-fa5b7965604b',  // App ID
+  permissions: ["identity","accounts","transactions","balance"],
+  customer_id: 'customer_id',
+  sandbox: true,
+})
+        </div>
+
+        <div class="credentials">
+            <strong>🔑 测试凭证 (Lean Mock Bank):</strong><br>
+            Username: <code>sanakemmer9923</code><br>
+            Password: <code>zLJxcoBq</code>
+        </div>
+
+        <h2>步骤 1: 创建Customer</h2>
+        <button id="createCustomerBtn">创建Customer</button>
+        <div id="customerResult"></div>
+
+        <h2>步骤 2: 连接银行</h2>
+        <button id="connectBtn" disabled>
+            🔗 使用Portal配置连接银行
+        </button>
+        <div id="connectResult"></div>
+
+        <div id="debugInfo" style="margin-top: 30px; font-size: 12px; color: #666;"></div>
+    </div>
+
+    <!-- Lean SDK - 使用后端代理避免CDN访问问题 -->
+    <script src="http://127.0.0.1:8000/api/lean-sdk.js" 
+            onerror="console.error('❌ SDK代理加载失败'); handleSDKLoadError();"></script>
+
+    <script>
+        let customerId = null;
+        let sdkLoadFailed = false;
+
+        function handleSDKLoadError() {
+            sdkLoadFailed = true;
+            const debugDiv = document.getElementById('debugInfo');
+            if (debugDiv) {
+                debugDiv.innerHTML = '❌ SDK加载失败 - 请确保后端服务器正在运行';
+            }
+        }
+
+        // 检查SDK加载
+        window.addEventListener('load', function() {
+            setTimeout(function() {
+                const debugDiv = document.getElementById('debugInfo');
+                if (typeof Lean !== 'undefined') {
+                    debugDiv.innerHTML = '✅ Lean SDK loaded successfully (via backend proxy)<br>SDK version: ' + (Lean.version || 'unknown');
+                    console.log('✅ Lean SDK loaded via proxy:', Lean);
+                    console.log('🔧 Available methods:', Object.keys(Lean));
+                } else if (!sdkLoadFailed) {
+                    debugDiv.innerHTML = '❌ Lean SDK failed to load - checking...';
+                    console.error('❌ Lean SDK not loaded');
+                    console.log('💡 Trying to reload SDK...');
+                    // 尝试重新加载
+                    setTimeout(() => {
+                        if (typeof Lean === 'undefined') {
+                            debugDiv.innerHTML = '❌ SDK加载失败 - 请刷新页面<br>确保后端服务器运行在 http://127.0.0.1:8000';
+                        }
+                    }, 2000);
+                }
+            }, 500);
+        });
+
+        // 创建Customer
+        async function createCustomer() {
+            const btn = document.getElementById('createCustomerBtn');
+            const resultDiv = document.getElementById('customerResult');
+            
+            btn.disabled = true;
+            resultDiv.innerHTML = '<p>正在创建Customer...</p>';
+
+            try {
+                const response = await fetch('http://127.0.0.1:8000/api/customers/create', {
+                    method: 'POST',
+                    headers: { 'Content-Type': 'application/json' }
+                });
+
+                if (!response.ok) {
+                    throw new Error(`HTTP ${response.status}`);
+                }
+
+                const data = await response.json();
+                customerId = data.customer_id;
+
+                resultDiv.innerHTML = `
+                    <div class="result success">
+                        <strong>✅ Customer创建成功!</strong><br>
+                        Customer ID: <code>${customerId}</code>
+                    </div>
+                `;
+
+                console.log('✅ Customer created:', customerId);
+
+                // 启用连接按钮
+                document.getElementById('connectBtn').disabled = false;
+
+            } catch (error) {
+                resultDiv.innerHTML = `
+                    <div class="result error">
+                        <strong>❌ 创建失败:</strong><br>
+                        ${error.message}
+                    </div>
+                `;
+                btn.disabled = false;
+            }
+        }
+
+        // 连接银行 - 使用Portal的精确配置
+        async function connectBank() {  // ✅ 添加async
+            if (!customerId) {
+                alert('请先创建Customer！');
+                return;
+            }
+
+            if (typeof Lean === 'undefined') {
+                alert('❌ Lean SDK未加载！请刷新页面。');
+                return;
+            }
+
+            const btn = document.getElementById('connectBtn');
+            const resultDiv = document.getElementById('connectResult');
+            
+            btn.disabled = true;
+            resultDiv.innerHTML = '<p>正在初始化Lean Connect...</p>';
+
+            try {
+                console.log('🔗 Calling Lean.connect() with Portal config...');
+                console.log('Customer ID:', customerId);
+                console.log('App Token (App ID):', '826e0733-718b-473a-a563-fa5b7965604b');
+
+                // ✅ 使用完整配置：App ID + Customer-Specific Token
+                // 重大发现：SDK需要customer-specific access_token才能正常工作！
+                
+                // 先获取配置（包含access_token）
+                const configResponse = await fetch(`http://127.0.0.1:8000/api/customers/${customerId}/connect-config`);
+                const config = await configResponse.json();
+                
+                console.log('📋 Complete config received:', config);
+                console.log('   - app_token:', config.app_token);
+                console.log('   - access_token:', config.access_token ? 'present (customer-specific)' : 'missing');
+                
+                Lean.connect({
+                    app_token: config.app_token,        // App ID
+                    access_token: config.access_token,  // ⭐ Customer-specific token (audience: link.sandbox.leantech.me)
+                    customer_id: customerId,
+                    permissions: config.permissions,
+                    sandbox: config.sandbox,
+                    
+                    callback: function(response) {
+                        console.log('📬 Callback:', response);
+                        
+                        if (response.status === 'SUCCESS') {
+                            resultDiv.innerHTML = `
+                                <div class="result success">
+                                    <strong>✅ 连接成功!</strong><br>
+                                    状态: ${response.status}<br>
+                                    消息: ${response.message || 'Entity创建成功'}
+                                </div>
+                            `;
+                        } else if (response.status === 'ERROR') {
+                            resultDiv.innerHTML = `
+                                <div class="result error">
+                                    <strong>❌ 连接失败</strong><br>
+                                    ${response.message || '未知错误'}
+                                </div>
+                            `;
+                            btn.disabled = false;
+                        }
+                    },
+                    
+                    exit: function(response) {
+                        console.log('🚪 Exit:', response);
+                        
+                        if (response.status === 'CANCELLED') {
+                            resultDiv.innerHTML = `
+                                <div class="result error">
+                                    ⚠️ 用户取消了连接
+                                </div>
+                            `;
+                            btn.disabled = false;
+                        }
+                    }
+                });
+
+                resultDiv.innerHTML = '<p>✅ SDK已调用，请在弹窗中完成连接...</p>';
+
+            } catch (error) {
+                console.error('❌ Error:', error);
+                resultDiv.innerHTML = `
+                    <div class="result error">
+                        <strong>❌ 调用失败:</strong><br>
+                        ${error.message}
+                    </div>
+                `;
+                btn.disabled = false;
+            }
+        }
+
+        // ✅ 绑定事件监听器（在DOM加载后）
+        document.addEventListener('DOMContentLoaded', function() {
+            // 绑定创建Customer按钮
+            const createBtn = document.getElementById('createCustomerBtn');
+            if (createBtn) {
+                createBtn.addEventListener('click', createCustomer);
+            }
+
+            // 绑定连接银行按钮
+            const connectButton = document.getElementById('connectBtn');
+            if (connectButton) {
+                connectButton.addEventListener('click', connectBank);
+            }
+
+            console.log('✅ Event listeners attached');
+        });
+    </script>
+</body>
+</html>
+

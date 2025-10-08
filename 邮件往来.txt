@@ -1,0 +1,375 @@
+Okay, thanks! I'll start testing and reach out if I have questions.
+email address : tangjin.hu@mal.ai
+app-id : 826e0733-718b-473a-a563-fa5b7965604b
+
+在 2025/10/6 16:04, Ruze Liang 写道:
+> Hey Randy,
+>
+> Here're the tutorials and guide, please start testing these API links. If you have any questions, please let me know or let Melissa or Taner know so that we can help.
+>
+> Best,
+>
+> ---------- Forwarded message ---------
+> From: Melissa Ammar <melissa.ammar@leantech.me>
+> Date: Mon, Sep 22, 2025 at 3:53 PM
+> Subject: Leantech <> Mal.ai - Open Banking Technical Thread
+> To: Talga Capri <talga.capri@mal.ai>, Walid Adra <walid.adra@mal.ai>, David Henry <david.henry@mal.ai>, <ishan.gopal@mal.ai>
+> Cc: Taner Uzelakcil <taner.uzelakcil@leantech.me>, Implementations <implementations@leantech.me>
+>
+>
+> Dear Mal Team,
+>
+> Thank you so much for your time on the call today.
+>
+> As agreed during our call, please find below all the needed guides and resources for you to start working on the integration to get an idea of how it would work:
+>
+>     First Steps to integrate our product:
+>         You should start by creating an account via the Lean Developer Portal Sign Up
+>         Please make sure the account is with a company mail group instead of an individual's employee email address to create your developer portal account
+>         Once the account is created, please make sure to share with us the email address you used as well as the "app-id" which can be found under the "Getting started" section or the "Integration" tab so we can store them for support purposes
+>         From the "Team" section you will be able to invite any member/employee you want to use your company's account by adding their email and role
+>         Lean Developer Portal Guide (Passcode: ksvwd6vw)
+>     Data Integration Details:
+>         Lean Data Online Guides
+>         Lean Data APIs Reference
+>         Lean Data Guide (Passcode: j7sg6hk9)
+>         Real Keyper's income demo (and other demos for reference)
+>         Best Practices:
+>             Build your own bank selection screen
+>             Add a priming screen with some context and "How it works" section
+>             Add Lean on top with a recommended label
+>             Give the customer the option to fallback to other methods
+>     Lean Credit Data Library: attached to this email
+>         This sheet has both KSA and UAE data so you might need to look at the UAE sheet only
+>         It includes the details for the insight APIs and I'm currently checking with the team if we have anything covering the raw data APIs as well (balance and transactions APIs)
+>
+> Please let me know if I missed anything or if you have any questions on this. And from a commercial perspective, @Taner Uzelakcil will be starting a new thread to share what's needed from our side.
+>
+> Thank you & Best Regards,
+>
+> Lean Technologies
+>
+> Melissa Ammar
+> Solutions Engineer
+>
+> leantech.me
+>
+>
+> Twitter LinkedIn AngelList
+>
+> Dubai
+> Lean Technologies is regulated in the UAE by the ADGM Financial Services Regulatory Authority to provide Third Party Services under FSP no. 200033.
+>
+> Lean Technologies Saudi for Technology and Information Systems is a Permitted Fintech in KSA regulated by the Saudi Central Bank to operate within the Regulatory Sandbox, under license no. 1010622090.
+>
+>
+> On Fri, Sep 19, 2025 at 10:28 AM Talga Capri <talga.capri@mal.ai> wrote:
+>
+>     Great thank you, accepted, we will chat on monday.
+>
+>     Regards
+>
+>     On Thu, Sep 18, 2025 at 5:03 PM Melissa Ammar <melissa.ammar@leantech.me> wrote:
+>
+>         Hello Talga,
+>
+>         Thank you for sharing your availability. We would love to jump on a call for this and I just shared a zoom invite for Monday at 11 AM accordingly.
+>
+>         Best Regards,
+>
+>         Lean Technologies
+>
+>         Melissa Ammar
+>         Solutions Engineer
+>
+>         leantech.me
+>
+>
+>         Twitter LinkedIn AngelList
+>
+>         Dubai
+>         Lean Technologies is regulated in the UAE by the ADGM Financial Services Regulatory Authority to provide Third Party Services under FSP no. 200033.
+>
+>         Lean Technologies Saudi for Technology and Information Systems is a Permitted Fintech in KSA regulated by the Saudi Central Bank to operate within the Regulatory Sandbox, under license no. 1010622090.
+>
+>
+>         On Thu, Sep 18, 2025 at 1:52 PM Talga Capri <talga.capri@mal.ai> wrote:
+>
+>             Thank you Melissa,
+>
+>             One more question, would it be possible to run me through a demo from a user perspective for adding a bank account via your integrations?
+>
+>             Let me know if we can, let me know if the following slots suit you.
+>
+>                 Friday, 19 September; between 10 and 12pm or 2:30pm onwards
+>                 Monday, 22 Setpemeber, 11 am onwards?
+>
+>
+>             Regards
+>
+>
+>
+>             On Thu, Sep 18, 2025 at 12:08 PM Melissa Ammar <melissa.ammar@leantech.me> wrote:
+>
+>                 Hello Talga,
+>
+>                 Glad the document helped!
+>
+>                 I just raised your question with our product team to get the latest plans in terms of account types support.
+>
+>                 I will get back to you as soon as I hear back from them.
+>
+>                 Thank you & Best Regards,
+>
+>                 Lean Technologies
+>
+>                 Melissa Ammar
+>                 Solutions Engineer
+>
+>                 leantech.me
+>
+>
+>                 Twitter LinkedIn AngelList
+>
+>                 Dubai
+>                 Lean Technologies is regulated in the UAE by the ADGM Financial Services Regulatory Authority to provide Third Party Services under FSP no. 200033.
+>
+>                 Lean Technologies Saudi for Technology and Information Systems is a Permitted Fintech in KSA regulated by the Saudi Central Bank to operate within the Regulatory Sandbox, under license no. 1010622090.
+>
+>
+>                 On Wed, Sep 17, 2025 at 6:23 PM Talga Capri <talga.capri@mal.ai> wrote:
+>
+>                     Hi Melissa,
+>
+>                     Yes this helps for now thank you. Any indication when the other banks credit cards will be added, specifically CBD, Wio and HSBC?
+>
+>                     Regards
+>
+>
+>                     On Wed, Sep 17, 2025 at 4:36 PM Melissa Ammar <melissa.ammar@leantech.me> wrote:
+>
+>                         Hello Talga,
+>
+>                         Thank you for your email.
+>
+>                         Looking at the diagram you shared, you seem to have captured the right structure of the APIs. In terms of the supported account types, we do support Credit accounts but it's not for all banks, which is the same for saving accounts as well. Please take a look at this slide (Passcode: dvmgsnv8) to get a better view on the supported types per bank. The linked deck also has more details around the UAE supported banks as well for your reference.
+>
+>                         I hope this helps.
+>
+>                         Thank you & Best Regards,
+>
+>                         Lean Technologies
+>
+>                         Melissa Ammar
+>                         Solutions Engineer
+>
+>                         leantech.me
+>
+>
+>                         Twitter LinkedIn AngelList
+>
+>                         Dubai
+>                         Lean Technologies is regulated in the UAE by the ADGM Financial Services Regulatory Authority to provide Third Party Services under FSP no. 200033.
+>
+>                         Lean Technologies Saudi for Technology and Information Systems is a Permitted Fintech in KSA regulated by the Saudi Central Bank to operate within the Regulatory Sandbox, under license no. 1010622090.
+>
+>
+>                         On Wed, Sep 17, 2025 at 12:56 PM Taner Uzelakcil <taner.uzelakcil@leantech.me> wrote:
+>
+>                             Hi Talga, apologies for the delay here - just got off a flight from KSA. 
+>
+>                             Adding in Melissa Ammar who is your dedicated POC from a technical front. 
+>
+>                             @Mel please see the questions Talga has asked below. 
+>
+>                             Thank you both! 
+>
+>                             —
+>                             Lean Technologies
+>
+>                                       Taner Uzelakcil
+>                             Enterprise Sales Manager
+>                                       +971554188809
+>
+>                             leantech.me
+>
+>                             Twitter LinkedIn AngelList
+>
+>                             UAE
+>                             Lean Technologies is regulated in the UAE by the ADGM Financial Services Regulatory Authority to provide Third Party Services under FSP no. 200033.
+>
+>                             Lean Technologies Saudi for Technology and Information Systems is a Permitted Fintech in KSA regulated by the Saudi Central Bank to operate within the Regulatory Sandbox, under license no. 1010622090.
+>
+>
+>                             On Tue, 16 Sep 2025 at 5:32 pm, Taner Uzelakcil <taner.uzelakcil@leantech.me> wrote:
+>
+>                                 Hi Talga, nice to connect and thanks for your email. 
+>
+>                                 I’ve asked for a dedicated Solutions Engineering POC to be assigned for you to sync with on this - and run through other questions with. 
+>
+>                                 Hoping to have someone to cc in here tomorrow morning. 
+>
+>                                 Thanks for your patience, wanted to confirm the receipt of the question. 
+>
+>                                 Best,
+>
+>
+>                                 —
+>                                 Lean Technologies
+>
+>                                           Taner Uzelakcil
+>                                 Enterprise Sales Manager
+>                                           +971554188809
+>
+>                                 leantech.me
+>
+>                                 Twitter LinkedIn AngelList
+>
+>                                 UAE
+>                                 Lean Technologies is regulated in the UAE by the ADGM Financial Services Regulatory Authority to provide Third Party Services under FSP no. 200033.
+>
+>                                 Lean Technologies Saudi for Technology and Information Systems is a Permitted Fintech in KSA regulated by the Saudi Central Bank to operate within the Regulatory Sandbox, under license no. 1010622090.
+>
+>
+>                                 On Tue, 16 Sep 2025 at 4:07 pm, Talga Capri <talga.capri@mal.ai> wrote:
+>
+>                                     Dear Taner,
+>                                      
+>                                     Hope you well. I am part of David's team. Good to e-meet you.
+>
+>                                     I just checked your document portal and noted the type of accounts is Current and Savings. Can you also provide weather type of accounts, like Term Deposits and Credit cards?
+>
+>                                     Screenshot 2025-09-16 at 5.05.50 PM.png
+>
+>                                     Please do let me know.
+>
+>                                     Thank you
+>
+>
+>                                         ---------- Forwarded message ---------
+>                                         From: Taner Uzelakcil <taner.uzelakcil@leantech.me>
+>                                         Date: Tue, Sep 9, 2025 at 4:30 PM
+>                                         Subject: Leantech x Mal.ai
+>                                         To: David Henry <david.henry@mal.ai>, Walid Adra <walid.adra@mal.ai>
+>
+>
+>                                         David, Walid - pleasure to connect today on our call. 
+>
+>                                         As promised, an overview deck of our capabilities can be found HERE. 
+>
+>                                         The developer portal dev.leantech.me will answer most if not all of your technical questions, but when you have any questions at all, please let me know and i'll align our sol.eng team to get on a call and run a workshop. 
+>
+>                                         Thanks again for reaching out, looking forward to helping you with the data piece as you build.  
+>
+>                                         —
+>                                         Lean Technologies
+>
+>                                                   Taner Uzelakcil
+>                                         Enterprise Sales Manager
+>                                                   +971554188809
+>
+>                                         leantech.me
+>
+>                                         Twitter LinkedIn AngelList
+>
+>                                         UAE
+>                                         Lean Technologies is regulated in the UAE by the ADGM Financial Services Regulatory Authority to provide Third Party Services under FSP no. 200033.
+>
+>                                         Lean Technologies Saudi for Technology and Information Systems is a Permitted Fintech in KSA regulated by the Saudi Central Bank to operate within the Regulatory Sandbox, under license no. 1010622090.
+>
+>
+>
+>                                     -- 
+>                                     MAL logo	
+>
+>                                     Talga Capri
+>
+>                                     Product Lead, Mal
+>
+>                                     talga.capri@mal.ai  | +966 54 052 8322
+>
+>                                     https://www.mal.ai
+>
+>                                     This email is intended for the addressee and may contain confidential information. This email and any attachment may also be privileged. If you received this email in error, please reply to us and then immediately and permanently delete it. Do not use, copy or disclose the information in this email or in any attachment. We take data security extremely seriously and have put efforts into ensuring this email is virus-free. Despite those efforts, data in emails may be infected, intercepted or corrupted, so we cannot accept responsibility for any loss or damage suffered as a result of receiving this email.
+>
+>
+>                             Al 
+>
+>
+>
+>                     -- 
+>                     MAL logo	
+>
+>                     Talga Capri
+>
+>                     Product Lead, Mal
+>
+>                     talga.capri@mal.ai  | +966 54 052 8322
+>
+>                     https://www.mal.ai
+>
+>                     This email is intended for the addressee and may contain confidential information. This email and any attachment may also be privileged. If you received this email in error, please reply to us and then immediately and permanently delete it. Do not use, copy or disclose the information in this email or in any attachment. We take data security extremely seriously and have put efforts into ensuring this email is virus-free. Despite those efforts, data in emails may be infected, intercepted or corrupted, so we cannot accept responsibility for any loss or damage suffered as a result of receiving this email.
+>
+>
+>
+>
+>             -- 
+>             MAL logo	
+>
+>             Talga Capri
+>
+>             Product Lead, Mal
+>
+>             talga.capri@mal.ai  | +966 54 052 8322
+>
+>             https://www.mal.ai
+>
+>             This email is intended for the addressee and may contain confidential information. This email and any attachment may also be privileged. If you received this email in error, please reply to us and then immediately and permanently delete it. Do not use, copy or disclose the information in this email or in any attachment. We take data security extremely seriously and have put efforts into ensuring this email is virus-free. Despite those efforts, data in emails may be infected, intercepted or corrupted, so we cannot accept responsibility for any loss or damage suffered as a result of receiving this email.
+>
+>
+>
+>
+>     -- 
+>     MAL logo	
+>
+>     Talga Capri
+>
+>     Product Lead, Mal
+>
+>     talga.capri@mal.ai  | +966 54 052 8322
+>
+>     https://www.mal.ai
+>
+>     This email is intended for the addressee and may contain confidential information. This email and any attachment may also be privileged. If you received this email in error, please reply to us and then immediately and permanently delete it. Do not use, copy or disclose the information in this email or in any attachment. We take data security extremely seriously and have put efforts into ensuring this email is virus-free. Despite those efforts, data in emails may be infected, intercepted or corrupted, so we cannot accept responsibility for any loss or damage suffered as a result of receiving this email.
+>
+>
+>
+>
+> -- 
+> MAL logo	
+>
+> Talga Capri
+>
+> Product Lead, Mal
+>
+> talga.capri@mal.ai  | +966 54 052 8322
+>
+> https://www.mal.ai
+>
+> This email is intended for the addressee and may contain confidential information. This email and any attachment may also be privileged. If you received this email in error, please reply to us and then immediately and permanently delete it. Do not use, copy or disclose the information in this email or in any attachment. We take data security extremely seriously and have put efforts into ensuring this email is virus-free. Despite those efforts, data in emails may be infected, intercepted or corrupted, so we cannot accept responsibility for any loss or damage suffered as a result of receiving this email.
+>
+>
+>
+>
+> -- 
+> Mal logo	
+>
+> Ruze Liang
+>
+> Head of AI
+>
+> ruze.liang@mal.ai  | +971-589004130
+>
+> https://www.mal.ai
+>
+> This email is intended for the addressee and may contain confidential information. This email and any attachment may also be privileged. If you received this email in error, please reply to us and then immediately and permanently delete it. Do not use, copy or disclose the information in this email or in any attachment. We take data security extremely seriously and have put efforts into ensuring this email is virus-free. Despite those efforts, data in emails may be infected, intercepted or corrupted, so we cannot accept responsibility for any loss or damage suffered as a result of receiving this email.

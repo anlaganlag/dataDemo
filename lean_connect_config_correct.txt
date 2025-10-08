@@ -1,0 +1,45 @@
+// Lean.connect() 正确配置
+// 生成时间: 2025-10-07 12:32:43.539367
+// Customer ID: c5f10924-7300-462e-9376-566c83c8710f
+// Token有效期: 3599秒
+
+
+Lean.connect({
+  app_token: '826e0733-718b-473a-a563-fa5b7965604b',
+  access_token: 'eyJraWQiOiJlMjY0N2NiYS0xZGVjLTRlMDAtODhlYS03MTk2NDQ4MGNkNjYiLCJhbGciOiJSUzI1NiJ9.eyJzdWIiOiI4MjZlMDczMy03MThiLTQ3M2EtYTU2My1mYTViNzk2NTYwNGIiLCJhdWQiOiJodHRwczovL2xpbmsuc2FuZGJveC5sZWFudGVjaC5tZSIsIm5iZiI6MTc1OTgxMTU2Miwic2NvcGUiOlsiY3VzdG9tZXIucmVhZCIsImJlbmVmaWNpYXJ5LndyaXRlIiwicGF5bWVudC53cml0ZSIsInBheW1lbnQucmVhZCIsImRlc3RpbmF0aW9uLnJlYWQiLCJjb25uZWN0LndyaXRlIiwiY29ubmVjdC5yZWFkIiwiYXBwbGljYXRpb24ucmVhZCIsImJhbmsucmVhZCIsImtleS5yZWFkIl0sImlzcyI6Imh0dHBzOi8vYXV0aC5zYW5kYm94LmxlYW50ZWNoLm1lIiwiY3VzdG9tZXJzIjpbeyJpZCI6ImM1ZjEwOTI0LTczMDAtNDYyZS05Mzc2LTU2NmM4M2M4NzEwZiJ9XSwiZXhwIjoxNzU5ODE1MTYyLCJpYXQiOjE3NTk4MTE1NjIsImp0aSI6ImFiNmM0YWFkLTUzZjAtNDQzZC1hMGQyLTc3MmJlYTViNjRlZiIsImFwcGxpY2F0aW9ucyI6W3siaWQiOiI4MjZlMDczMy03MThiLTQ3M2EtYTU2My1mYTViNzk2NTYwNGIifV19.KvC9kNXVcc19P8pB-oRFsh-D6DZ1wQ7jC1dZ53hSqzwqQdFTbw7Pqgr9izZG8X-VaDY-GuB1bxCzsklBuXwuulVAORdHY3f2NT8jLQAGsAn4U_cKKTZj2zp2yU9czf6RiqN6LDQbPfbW7rnDtWs6aTd3wDU31G0Oj7yHrwX4g93_h56cgGwW_V3JEye5ejeVx0zJm6hoa56ooA9rdqkUEnmkuzFwyC6MHoKEm5rFL3LaZd6LeWJ6GTRK6jos58lAyvS5uLmmuJ68lJ8stl0Q3fhb5m4wgCGmwMVXlsIJXOKPbx5M16RTBpO62V1uPfGpcVKkKoo9ggZEbfmwHi450g',
+  customer_id: 'c5f10924-7300-462e-9376-566c83c8710f',
+  permissions: ["identity", "accounts", "transactions", "balance"],
+  sandbox: true,
+  callback: function(response) {
+    console.log('✅ 回调:', response);
+    if (response.status === 'SUCCESS') {
+      console.log('🎉 Entity ID:', response.entity_id);
+      alert('成功! Entity ID: ' + response.entity_id);
+    }
+  },
+  exit: function(response) {
+    console.log('退出:', response);
+  }
+})
+
+
+// ========================================
+// 使用步骤:
+// ========================================
+// 1. 访问 https://dev.leantech.me
+// 2. 按 F12 打开开发者控制台
+// 3. 切换到 Console 标签
+// 4. 复制上面的代码粘贴到控制台并回车
+// 5. 选择 Lean Mock Bank
+// 6. 登录:
+//    Username: sanakemmer9923
+//    Password: zLJxcoBq
+// 7. 完成授权
+// 8. 获取Entity ID
+// ========================================
+
+// ⚠️  关键发现:
+// app_token: App ID (不是JWT token!)
+// access_token: Customer-scoped JWT token
+// 需要同时提供两个参数！
+// ========================================

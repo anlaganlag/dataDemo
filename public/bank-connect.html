@@ -1,0 +1,580 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Lean Bank Connection - 官方文档实现</title>
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+
+        body {
+            font-family: -apple-system, BlinkMacSystemFont, 'Segoe UI', Arial, sans-serif;
+            background: linear-gradient(135deg, #1beb75 0%, #001E26 100%);
+            min-height: 100vh;
+            display: flex;
+            justify-content: center;
+            align-items: center;
+            padding: 20px;
+        }
+
+        .container {
+            background: white;
+            border-radius: 20px;
+            padding: 40px;
+            max-width: 700px;
+            width: 100%;
+            box-shadow: 0 20px 60px rgba(0, 0, 0, 0.3);
+        }
+
+        .header {
+            text-align: center;
+            margin-bottom: 30px;
+        }
+
+        h1 {
+            color: #001E26;
+            margin-bottom: 10px;
+            font-size: 32px;
+        }
+
+        .subtitle {
+            color: #666;
+            font-size: 14px;
+            margin-bottom: 10px;
+        }
+
+        .badge {
+            display: inline-block;
+            background: #1beb75;
+            color: #001E26;
+            padding: 5px 15px;
+            border-radius: 20px;
+            font-size: 12px;
+            font-weight: 600;
+        }
+
+        .info-box {
+            background: #f0f9ff;
+            border-left: 4px solid #1beb75;
+            padding: 15px;
+            margin: 20px 0;
+            border-radius: 5px;
+            font-size: 14px;
+            line-height: 1.6;
+        }
+
+        .info-box a {
+            color: #001E26;
+            font-weight: 600;
+        }
+
+        .step {
+            background: #f8f9fa;
+            padding: 20px;
+            margin: 15px 0;
+            border-radius: 10px;
+            border-left: 4px solid #1beb75;
+        }
+
+        .step-title {
+            font-weight: 600;
+            color: #001E26;
+            margin-bottom: 10px;
+            display: flex;
+            align-items: center;
+        }
+
+        .step-number {
+            background: #1beb75;
+            color: #001E26;
+            width: 28px;
+            height: 28px;
+            border-radius: 50%;
+            display: inline-flex;
+            align-items: center;
+            justify-content: center;
+            font-weight: 700;
+            margin-right: 10px;
+        }
+
+        .btn {
+            background: linear-gradient(135deg, #1beb75 0%, #17d669 100%);
+            color: #001E26;
+            border: none;
+            padding: 15px 30px;
+            border-radius: 10px;
+            font-size: 16px;
+            cursor: pointer;
+            width: 100%;
+            font-weight: 700;
+            transition: all 0.3s;
+            margin: 10px 0;
+        }
+
+        .btn:hover {
+            transform: translateY(-2px);
+            box-shadow: 0 10px 20px rgba(27, 235, 117, 0.4);
+        }
+
+        .btn:disabled {
+            opacity: 0.6;
+            cursor: not-allowed;
+            transform: none;
+        }
+
+        .btn-secondary {
+            background: #e0e0e0;
+            color: #333;
+        }
+
+        .btn-secondary:hover {
+            background: #d0d0d0;
+            box-shadow: 0 5px 15px rgba(0, 0, 0, 0.1);
+        }
+
+        #result {
+            margin-top: 20px;
+        }
+
+        .success {
+            background: #d4edda;
+            color: #155724;
+            padding: 15px;
+            border-radius: 8px;
+            border-left: 4px solid #28a745;
+            margin: 10px 0;
+        }
+
+        .error {
+            background: #f8d7da;
+            color: #721c24;
+            padding: 15px;
+            border-radius: 8px;
+            border-left: 4px solid #dc3545;
+            margin: 10px 0;
+        }
+
+        .loading {
+            text-align: center;
+            color: #666;
+            padding: 20px;
+        }
+
+        .spinner {
+            border: 3px solid #f3f3f3;
+            border-top: 3px solid #1beb75;
+            border-radius: 50%;
+            width: 40px;
+            height: 40px;
+            animation: spin 1s linear infinite;
+            margin: 0 auto 10px;
+        }
+
+        @keyframes spin {
+            0% { transform: rotate(0deg); }
+            100% { transform: rotate(360deg); }
+        }
+
+        .entity-card {
+            background: white;
+            padding: 15px;
+            margin: 10px 0;
+            border-radius: 8px;
+            border: 2px solid #1beb75;
+        }
+
+        .entity-bank {
+            font-weight: 700;
+            color: #001E26;
+            font-size: 18px;
+            margin-bottom: 5px;
+        }
+
+        .entity-id {
+            color: #666;
+            font-size: 12px;
+            font-family: monospace;
+        }
+
+        .permissions {
+            display: flex;
+            flex-wrap: wrap;
+            gap: 5px;
+            margin-top: 10px;
+        }
+
+        .permission-tag {
+            background: #e8f8ef;
+            color: #001E26;
+            padding: 3px 10px;
+            border-radius: 12px;
+            font-size: 11px;
+        }
+
+        code {
+            background: #f4f4f4;
+            padding: 2px 6px;
+            border-radius: 3px;
+            font-family: monospace;
+            font-size: 12px;
+        }
+    </style>
+</head>
+<body>
+    <div class="container">
+        <div class="header">
+            <h1>🏦 Lean Bank Connection</h1>
+            <p class="subtitle">基于Lean官方文档实现</p>
+            <span class="badge">Sandbox Mode</span>
+        </div>
+
+        <div class="info-box">
+            📚 实现参考: <a href="https://docs.leantech.me/docs/creating-a-bank-connection" target="_blank">
+                Lean Official Documentation
+            </a><br>
+            ✅ 使用 <code>Lean.connect()</code> 方法<br>
+            ✅ 处理 <code>entity.created</code> webhook
+        </div>
+
+        <div class="step">
+            <div class="step-title">
+                <span class="step-number">1</span>
+                创建Customer
+            </div>
+            <p>首先需要创建一个Lean Customer来标识您的用户</p>
+            <button id="createCustomerBtn" class="btn" onclick="createCustomer()">
+                创建Customer
+            </button>
+            <div id="customerResult"></div>
+        </div>
+
+        <div class="step">
+            <div class="step-title">
+                <span class="step-number">2</span>
+                连接银行账户
+            </div>
+            <p>使用Lean Connect SDK连接银行（需要先完成步骤1）</p>
+            <button id="connectBankBtn" class="btn" onclick="connectBank()" disabled>
+                🔗 连接银行
+            </button>
+            <div id="connectResult"></div>
+        </div>
+
+        <div class="step">
+            <div class="step-title">
+                <span class="step-number">3</span>
+                查看连接的银行
+            </div>
+            <p>查看已连接的所有银行Entity</p>
+            <button id="viewEntitiesBtn" class="btn btn-secondary" onclick="viewEntities()" disabled>
+                📋 查看Entity
+            </button>
+            <div id="entitiesResult"></div>
+        </div>
+
+        <div id="result"></div>
+    </div>
+
+    <!-- Lean SDK 容器 - SDK 会在这里创建 iframe -->
+    <div id="lean-sdk-container"></div>
+
+    <!-- Lean LinkSDK - 本地加载完整SDK（避免CDN限制） -->
+    <!-- 官方SDK文档: https://docs.leantech.me/docs/web -->
+    <script src="Lean.min.js"></script>
+    
+    <script>
+        let customerId = null;
+        let appToken = null;
+        let currentResultDiv = null;
+        let currentBtn = null;
+
+        // 全局回调函数（Lean SDK 需要全局函数）
+        window.handleLeanCallback = function(response) {
+            console.log('📬 Callback received:', response);
+
+            if (!currentResultDiv) return;
+
+            if (response.status === 'SUCCESS') {
+                currentResultDiv.innerHTML = `
+                    <div class="success">
+                        <strong>✅ ${response.message || '连接成功'}</strong><br>
+                        <small>Entity详情将通过webhook发送到后端</small>
+                    </div>
+                `;
+
+                document.getElementById('viewEntitiesBtn').disabled = false;
+                setTimeout(function() { viewEntities(); }, 2000);
+
+            } else if (response.status === 'ERROR') {
+                currentResultDiv.innerHTML = `
+                    <div class="error">
+                        <strong>❌ 连接失败</strong><br>
+                        ${response.message || '未知错误'}
+                    </div>
+                `;
+                if (currentBtn) currentBtn.disabled = false;
+            }
+        };
+
+        window.handleLeanExit = function(response) {
+            console.log('🚪 Exit callback:', response);
+
+            if (!currentResultDiv) return;
+
+            if (response.status === 'CANCELLED') {
+                currentResultDiv.innerHTML = `
+                    <div class="error">
+                        ⚠️ 用户取消了连接
+                    </div>
+                `;
+                if (currentBtn) currentBtn.disabled = false;
+            }
+        };
+
+        // 检查Lean SDK是否加载
+        window.addEventListener('load', function() {
+            setTimeout(function() {
+                if (typeof Lean !== 'undefined') {
+                    console.log('✅ Lean SDK loaded successfully via backend proxy');
+                    console.log('📦 Lean SDK version:', Lean.version || 'unknown');
+                    console.log('🔧 Available methods:', Object.keys(Lean));
+                } else {
+                    console.error('❌ Lean SDK not loaded');
+                    alert('❌ Lean SDK未加载\n\n请确保后端服务运行在:\nhttp://127.0.0.1:8000');
+                }
+            }, 1000);
+        });
+
+        /**
+         * 步骤1: 创建Customer
+         * 参考: https://docs.leantech.me/docs/creating-a-customer
+         */
+        async function createCustomer() {
+            const btn = document.getElementById('createCustomerBtn');
+            const resultDiv = document.getElementById('customerResult');
+            
+            btn.disabled = true;
+            resultDiv.innerHTML = '<div class="loading"><div class="spinner"></div>正在创建Customer...</div>';
+
+            try {
+                const response = await fetch('http://127.0.0.1:8000/api/customers/create', {
+                    method: 'POST',
+                    headers: {
+                        'Content-Type': 'application/json'
+                    }
+                });
+
+                if (!response.ok) {
+                    throw new Error(`HTTP ${response.status}: ${response.statusText}`);
+                }
+
+                const data = await response.json();
+                customerId = data.customer_id;
+
+                console.log('✅ Customer created:', data);
+
+                resultDiv.innerHTML = `
+                    <div class="success">
+                        <strong>✅ Customer创建成功！</strong><br>
+                        Customer ID: <code>${customerId}</code><br>
+                        App User ID: <code>${data.app_user_id || 'N/A'}</code>
+                    </div>
+                `;
+
+                // 启用连接按钮
+                document.getElementById('connectBankBtn').disabled = false;
+
+            } catch (error) {
+                console.error('❌ Error:', error);
+                resultDiv.innerHTML = `
+                    <div class="error">
+                        <strong>❌ 创建失败</strong><br>
+                        ${error.message}
+                    </div>
+                `;
+                btn.disabled = false;
+            }
+        }
+
+        /**
+         * 步骤2: 连接银行账户
+         * 参考: https://docs.leantech.me/docs/creating-a-bank-connection
+         * 使用 Lean.connect() 方法
+         */
+        async function connectBank() {
+            if (!customerId) {
+                alert('请先创建Customer！');
+                return;
+            }
+
+            // 检查Lean SDK是否已加载
+            if (typeof Lean === 'undefined') {
+                alert('❌ Lean SDK未加载，请刷新页面重试！\n\n可能的原因：\n1. 网络连接问题\n2. CDN访问被阻止\n3. 请检查浏览器控制台获取详细信息');
+                console.error('❌ Lean SDK not loaded. Please check network connection.');
+                console.log('💡 Try refreshing the page or check if cdn.leantech.me is accessible');
+                return;
+            }
+
+            const btn = document.getElementById('connectBankBtn');
+            const resultDiv = document.getElementById('connectResult');
+
+            // 保存到全局变量供回调函数使用
+            currentResultDiv = resultDiv;
+            currentBtn = btn;
+
+            btn.disabled = true;
+            resultDiv.innerHTML = '<div class="loading"><div class="spinner"></div>正在初始化...</div>';
+
+            try {
+                // 获取app_token和配置
+                const configResponse = await fetch(`http://127.0.0.1:8000/api/customers/${customerId}/connect-config`);
+
+                if (!configResponse.ok) {
+                    throw new Error('获取配置失败');
+                }
+
+                const config = await configResponse.json();
+                appToken = config.app_token;
+
+                console.log('✅ Config loaded:', config);
+                console.log('📋 App Token (App ID):', config.app_token);
+                console.log('📋 Access Token:', config.access_token ? config.access_token.substring(0, 50) + '...' : 'N/A');
+                console.log('📋 Permissions:', config.permissions);
+                console.log('📋 Sandbox:', config.sandbox);
+
+                resultDiv.innerHTML = '<div class="loading"><div class="spinner"></div>请在弹窗中完成银行连接...</div>';
+
+                // ✅ 重大发现：SDK需要customer-specific access_token！
+                // 这个token的audience是link.sandbox.leantech.me，专门用于LinkSDK
+                const sdkConfig = {
+                    app_token: config.app_token,     // App ID (UUID格式)
+                    access_token: config.access_token,  // ⭐ Customer-specific token
+                    customer_id: customerId,
+                    permissions: config.permissions,
+                    sandbox: config.sandbox,
+                    callback: 'handleLeanCallback',
+                    exit: 'handleLeanExit'
+                };
+
+                console.log('🚀 Calling Lean.connect() with config:', sdkConfig);
+                console.log('   app_token:', sdkConfig.app_token);
+                console.log('   access_token:', sdkConfig.access_token ? 'present (customer-specific)' : 'missing');
+                
+                Lean.connect(sdkConfig);
+
+            } catch (error) {
+                console.error('❌ Error:', error);
+                resultDiv.innerHTML = `
+                    <div class="error">
+                        <strong>❌ 连接失败</strong><br>
+                        ${error.message}
+                    </div>
+                `;
+                btn.disabled = false;
+            }
+        }
+
+        /**
+         * 步骤3: 查看已连接的Entity
+         */
+        async function viewEntities() {
+            if (!customerId) {
+                alert('请先创建Customer！');
+                return;
+            }
+
+            const btn = document.getElementById('viewEntitiesBtn');
+            const resultDiv = document.getElementById('entitiesResult');
+            
+            btn.disabled = true;
+            resultDiv.innerHTML = '<div class="loading"><div class="spinner"></div>正在加载Entity...</div>';
+
+            try {
+                const response = await fetch(`http://127.0.0.1:8000/api/customers/${customerId}/entities`);
+                
+                if (!response.ok) {
+                    if (response.status === 404) {
+                        throw new Error('还没有连接的银行');
+                    }
+                    throw new Error(`HTTP ${response.status}`);
+                }
+
+                const data = await response.json();
+                console.log('📋 Entities:', data);
+
+                const entities = data.data || [];
+
+                if (entities.length === 0) {
+                    resultDiv.innerHTML = `
+                        <div class="error">
+                            ⚠️ 还没有连接的银行<br>
+                            <small>请先完成步骤2</small>
+                        </div>
+                    `;
+                } else {
+                    let html = '<div class="success"><strong>✅ 已连接的银行:</strong></div>';
+                    
+                    entities.forEach(entity => {
+                        const bankDetails = entity.bank_details || {};
+                        const permissions = entity.permissions || [];
+                        
+                        html += `
+                            <div class="entity-card">
+                                <div class="entity-bank">
+                                    ${bankDetails.name || '未知银行'}
+                                </div>
+                                <div class="entity-id">
+                                    Entity ID: ${entity.id}
+                                </div>
+                                <div class="permissions">
+                                    ${permissions.map(p => `<span class="permission-tag">${p}</span>`).join('')}
+                                </div>
+                            </div>
+                        `;
+                    });
+                    
+                    resultDiv.innerHTML = html;
+                }
+
+                btn.disabled = false;
+
+            } catch (error) {
+                console.error('❌ Error:', error);
+                resultDiv.innerHTML = `
+                    <div class="error">
+                        <strong>❌ 获取失败</strong><br>
+                        ${error.message}
+                    </div>
+                `;
+                btn.disabled = false;
+            }
+        }
+
+        // 页面加载时的说明
+        console.log(`
+╔═══════════════════════════════════════════════════════════════╗
+║  Lean Bank Connection - Official Documentation Implementation  ║
+╚═══════════════════════════════════════════════════════════════╝
+
+📚 参考文档: https://docs.leantech.me/docs/creating-a-bank-connection
+
+流程说明:
+1. 创建Customer - 标识您的用户
+2. 使用Lean.connect()方法 - 打开连接界面
+3. 用户完成银行授权
+4. 接收entity.created webhook - 后端自动处理
+5. 查询Entity信息 - 确认连接成功
+
+测试凭证 (Sandbox):
+- Bank: Lean Mock Bank
+- Username: sanakemmer9923
+- Password: zLJxcoBq
+        `);
+    </script>
+</body>
+</html>
+

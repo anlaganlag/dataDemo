@@ -1,0 +1,27 @@
+// Lean.connect 配置 (生成时间: 2025-10-07 11:30:19.829957)
+// Token 过期时间: 3599 秒
+
+Lean.connect({
+  app_token: 'eyJraWQiOiJlMjY0N2NiYS0xZGVjLTRlMDAtODhlYS03MTk2NDQ4MGNkNjYiLCJhbGciOiJSUzI1NiJ9.eyJzdWIiOiI4MjZlMDczMy03MThiLTQ3M2EtYTU2My1mYTViNzk2NTYwNGIiLCJhdWQiOiJodHRwczovL2xpbmsuc2FuZGJveC5sZWFudGVjaC5tZSIsIm5iZiI6MTc1OTgwNzgxOSwic2NvcGUiOlsiY3VzdG9tZXIucmVhZCIsImJlbmVmaWNpYXJ5LndyaXRlIiwicGF5bWVudC53cml0ZSIsInBheW1lbnQucmVhZCIsImRlc3RpbmF0aW9uLnJlYWQiLCJjb25uZWN0LndyaXRlIiwiY29ubmVjdC5yZWFkIiwiYXBwbGljYXRpb24ucmVhZCIsImJhbmsucmVhZCIsImtleS5yZWFkIl0sImlzcyI6Imh0dHBzOi8vYXV0aC5zYW5kYm94LmxlYW50ZWNoLm1lIiwiY3VzdG9tZXJzIjpbeyJpZCI6IjE2ODFjMzRjLWE4OTUtNDFhZi05MTEwLWUyNGIyNzhmZDY1OSJ9XSwiZXhwIjoxNzU5ODExNDE5LCJpYXQiOjE3NTk4MDc4MTksImp0aSI6ImU0MGFmYmI2LTQyNDctNDZlOC1iMzk4LTFjNGZjYzYzODRhZCIsImFwcGxpY2F0aW9ucyI6W3siaWQiOiI4MjZlMDczMy03MThiLTQ3M2EtYTU2My1mYTViNzk2NTYwNGIifV19.j_wKoggkH0Blh9khBIBV7c7UgVdGSGwYvh9cSqjxFBxUelt3PZBs8CFaRSJJU_CCe5rt_nu1-wJLKgga836PJsJD0jeBz5JpjTWgnNG6tv8Be9wWGoM6OHfo-51rU2Zc-rsL_cIS55zS-TBdXv76FW_BELZ8E59AbjdTePQMfdg-KK2MEG1yPCu1Vb7zS4TTdfhqmv2rIP0U8YPsZAkbChvFxcy5x544BiMom41gWJT1AJFUHTyX2dsr_kcbvfVLVyV4-QiyrnYQm78UIcjcm-euC3OOoAFk5a-L1wXwxI7xTF8f1Pd_4Mg8FPwdn8o4Qrbm0rbbjKH6eXaZni40Lw',
+  customer_id: '1681c34c-a895-41af-9110-e24b278fd659',
+  permissions: ["identity","accounts","transactions","balance"],
+  sandbox: true,
+  callback: function(response) {
+    console.log('✅ 回调:', response);
+    if (response.status === 'SUCCESS') {
+      console.log('🎉 Entity ID:', response.entity_id);
+      alert('成功! Entity ID: ' + response.entity_id);
+    }
+  },
+  exit: function(response) {
+    console.log('退出:', response);
+  }
+})
+
+// 使用说明:
+// 1. 访问 https://dev.leantech.me
+// 2. 按 F12 打开控制台
+// 3. 复制上面的代码到控制台并回车
+// 4. 选择 Lean Mock Bank
+// 5. 登录: sanakemmer9923 / zLJxcoBq
+// 6. 复制返回的 Entity ID
